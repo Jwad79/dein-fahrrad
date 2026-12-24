@@ -50,7 +50,7 @@
   }
 
   /* ========================================================================
-     2. CINEMATIC GSAP SCROLLTRIGGER PINNED VIDEO SEQUENCE
+     2. CINEMATIC GSAP SCROLLTRIGGER PINNED VIDEO SEQUENCE (DESKTOP + MOBILE)
      ======================================================================== */
   const initHeroScrollSequence = () => {
     const heroSequence = document.getElementById("hero-sequence");
@@ -59,6 +59,10 @@
     const heroVideo = document.getElementById("hero-video");
     const heroCopy = document.getElementById("hero-copy");
     const scrollIndicator = document.getElementById("scroll-indicator");
+    const fallbackBg = document.getElementById("hero-fallback-bg");
+    const fallbackGlow = document.getElementById("hero-fallback-glow");
+    const fallbackLogo = document.getElementById("hero-fallback-logo");
+    const framesCanvas = document.getElementById("hero-frames-canvas");
     const chapters = Array.from(document.querySelectorAll(".chapter"));
 
     if (!heroSequence || !videoFrame || !videoPortal || !heroVideo) return;
@@ -68,8 +72,31 @@
     }
 
     gsap.registerPlugin(ScrollTrigger);
+    // Prevent mobile address-bar show/hide resize jumps
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    // Temporary ?debug=1 HUD for verifying mobile playback, scrubbing & asset errors
+    const isDebugMode = new URLSearchParams(window.location.search).get("debug") === "1";
+    let debugHud = null;
+    const debugErrors = [];
+    if (isDebugMode) {
+      debugHud = document.createElement("div");
+      debugHud.className = "debug-hud";
+      debugHud.id = "debug-hud";
+      document.body.appendChild(debugHud);
+    }
+
+    const recordDebugError = (msg) => {
+      if (!debugErrors.includes(msg)) {
+        debugErrors.push(msg);
+      }
+    };
 
     // Ensure video stays paused at frame 0 until scrubbed
+    heroVideo.muted = true;
+    heroVideo.setAttribute("muted", "");
+    heroVideo.setAttribute("playsinline", "");
+    heroVideo.setAttribute("webkit-playsinline", "");
     heroVideo.pause();
 
     let videoDuration = 9.58; // Fallback matches hero-scroll.mp4 (~9.58s) until loadedmetadata fires
@@ -78,6 +105,75 @@
     let isVideoReady = false;
     let currentProgress = 0;
     let lastFrameTs = performance.now();
+    let mode = "video"; // "video" | "frames" | "fallback"
+    let videoUnlocked = false;
+    let scrubStallStart = null;
+    let lastObservedVideoTime = 0;
+
+    // Optional pre-extracted frames canvas support if /frames/manifest.json exists
+    let frameImages = [];
+    let framesCtx = null;
+
+    const tryInitFramesFallback = () => {
+      if (!framesCanvas) return;
+      fetch("/frames/manifest.json", { method: "GET" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((manifest) => {
+          if (!manifest || !Array.isArray(manifest.frames) || manifest.frames.length === 0) return;
+          framesCtx = framesCanvas.getContext("2d");
+          frameImages = manifest.frames.map((src) => {
+            const img = new Image();
+            img.src = src;
+            return img;
+          });
+          if (mode === "fallback") {
+            mode = "frames";
+            heroSequence.classList.remove("is-fallback");
+            framesCanvas.hidden = false;
+          }
+        })
+        .catch(() => {
+          // Optional /frames/ not present — CSS/GSAP cinematic fallback handles it cleanly
+        });
+    };
+
+    const activateFallback = (reason) => {
+      if (mode === "fallback" || mode === "frames") return;
+      if (reason) recordDebugError(`Fallback: ${reason}`);
+      if (frameImages.length > 0 && framesCtx) {
+        mode = "frames";
+        framesCanvas.hidden = false;
+      } else {
+        mode = "fallback";
+        heroSequence.classList.add("is-fallback");
+        tryInitFramesFallback();
+      }
+    };
+
+    // Unlock mobile video decoding (iOS Safari / Android Chrome) on first user interaction
+    const unlockMobileVideo = () => {
+      if (videoUnlocked) return;
+      videoUnlocked = true;
+      heroVideo.muted = true;
+      const playPromise = heroVideo.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            heroVideo.pause();
+            if (Number.isFinite(heroVideo.duration) && heroVideo.duration > 0) {
+              videoDuration = heroVideo.duration;
+              isVideoReady = true;
+            }
+          })
+          .catch((err) => {
+            recordDebugError(`unlock: ${err && err.name ? err.name : "blocked"}`);
+          });
+      }
+    };
+
+    window.addEventListener("touchstart", unlockMobileVideo, { passive: true, once: true });
+    window.addEventListener("pointerdown", unlockMobileVideo, { passive: true, once: true });
+    window.addEventListener("click", unlockMobileVideo, { passive: true, once: true });
 
     const handleMetadata = () => {
       if (Number.isFinite(heroVideo.duration) && heroVideo.duration > 0) {
@@ -87,16 +183,34 @@
       }
     };
 
+    heroVideo.addEventListener("error", () => {
+      const code = heroVideo.error ? heroVideo.error.code : "unknown";
+      recordDebugError(`video error code=${code}`);
+      activateFallback(`media error ${code}`);
+    });
+
     if (heroVideo.readyState >= 1) {
       handleMetadata();
     } else {
       heroVideo.addEventListener("loadedmetadata", handleMetadata, { once: true });
+      heroVideo.load();
+    }
+
+    // In ?debug=1 mode, also verify asset HTTP status codes explicitly
+    if (isDebugMode) {
+      ["/videos/hero-scroll.mp4", "/images/hero-poster.jpg", "/images/logo.png"].forEach((url) => {
+        fetch(url, { method: "HEAD" })
+          .then((res) => {
+            if (!res.ok) recordDebugError(`${res.status} ${url}`);
+          })
+          .catch(() => recordDebugError(`NET_ERR ${url}`));
+      });
     }
 
     // Clamp utility
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
-    // Synchronize safe-corner chapter overlays with current video time
+    // Synchronize safe-corner chapter overlays with current timeline time
     const updateChapters = (timeSeconds, scrubVisible) => {
       chapters.forEach((chapter) => {
         const start = parseFloat(chapter.dataset.start || "0");
@@ -106,7 +220,40 @@
       });
     };
 
-    // Frame-rate independent rAF loop (60Hz/120Hz/144Hz safe) + seeking guard for Desktop Chrome/Edge
+    // Animate mobile fallback visual stage cleanly across 12%..88% scroll
+    const renderFallbackStage = (scrubT) => {
+      if (mode === "frames" && framesCtx && frameImages.length > 0) {
+        const idx = Math.min(frameImages.length - 1, Math.max(0, Math.floor(scrubT * (frameImages.length - 1))));
+        const img = frameImages[idx];
+        if (img && img.complete && img.naturalWidth > 0) {
+          if (framesCanvas.width !== framesCanvas.clientWidth || framesCanvas.height !== framesCanvas.clientHeight) {
+            framesCanvas.width = framesCanvas.clientWidth || 720;
+            framesCanvas.height = framesCanvas.clientHeight || 1280;
+          }
+          framesCtx.drawImage(img, 0, 0, framesCanvas.width, framesCanvas.height);
+        }
+        return;
+      }
+
+      if (mode !== "fallback") return;
+      // Smooth Ken Burns zoom + atmospheric dip-to-black into illuminated logo reveal
+      const bgScale = 1.04 + scrubT * 0.14;
+      const bgOpacity = scrubT < 0.72 ? 1 : Math.max(0.08, 1 - (scrubT - 0.72) / 0.2);
+      if (fallbackBg) {
+        fallbackBg.style.transform = `scale(${bgScale.toFixed(3)})`;
+        fallbackBg.style.opacity = bgOpacity.toFixed(3);
+      }
+      if (fallbackGlow) {
+        fallbackGlow.style.opacity = (0.65 + Math.sin(scrubT * Math.PI) * 0.35).toFixed(3);
+      }
+      if (fallbackLogo) {
+        const logoT = clamp01((scrubT - 0.76) / 0.16);
+        fallbackLogo.style.opacity = logoT.toFixed(3);
+        fallbackLogo.style.transform = `scale(${(0.92 + logoT * 0.08).toFixed(3)})`;
+      }
+    };
+
+    // Frame-rate independent rAF loop (60Hz/120Hz/144Hz safe) + seeking guard + mobile stall detection
     const tickScrub = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
       lastFrameTs = now;
@@ -114,97 +261,146 @@
 
       displayTime += (targetTime - displayTime) * lerpAlpha;
 
-      if (isVideoReady && heroVideo.readyState >= 2 && !heroVideo.seeking) {
-        if (Math.abs(heroVideo.currentTime - displayTime) > 0.03) {
-          try {
-            heroVideo.currentTime = displayTime;
-          } catch (_err) {
-            // Ignore transient seek errors while buffering
+      if (mode === "video") {
+        if (isVideoReady && heroVideo.readyState >= 2 && !heroVideo.seeking) {
+          if (Math.abs(heroVideo.currentTime - displayTime) > 0.03) {
+            try {
+              heroVideo.currentTime = displayTime;
+            } catch (err) {
+              recordDebugError(`seek: ${err && err.message ? err.message : "failed"}`);
+            }
           }
         }
+
+        // Detect mobile browsers where video.currentTime remains frozen despite scrolling
+        const scrubActive = currentProgress > 0.18 && currentProgress < 0.88 && targetTime > 0.6;
+        if (scrubActive) {
+          const videoMoved = Math.abs(heroVideo.currentTime - lastObservedVideoTime) > 0.02;
+          const matchesTarget = Math.abs(heroVideo.currentTime - targetTime) < 0.4;
+          if (videoMoved || matchesTarget) {
+            scrubStallStart = null;
+            lastObservedVideoTime = heroVideo.currentTime;
+          } else {
+            if (scrubStallStart === null) {
+              scrubStallStart = now;
+            } else if (now - scrubStallStart > 850) {
+              activateFallback("currentTime stalled on mobile");
+            }
+          }
+        } else {
+          scrubStallStart = null;
+        }
       }
+
+      const scrubT = clamp01((currentProgress - 0.12) / 0.76);
+      renderFallbackStage(scrubT);
 
       // Show chapters once portal has opened (progress >= 0.11) and before exit finishes
       const scrubVisible = currentProgress >= 0.11 && currentProgress <= 0.96;
       updateChapters(displayTime, scrubVisible);
+
+      // Update ?debug=1 HUD
+      if (debugHud) {
+        const durStr = Number.isFinite(heroVideo.duration) ? heroVideo.duration.toFixed(2) : "NaN";
+        debugHud.textContent =
+          `mode: ${mode} | unlocked: ${videoUnlocked}\n` +
+          `readyState: ${heroVideo.readyState} | seeking: ${heroVideo.seeking}\n` +
+          `duration: ${durStr}s | currentTime: ${heroVideo.currentTime.toFixed(2)}s\n` +
+          `targetTime: ${targetTime.toFixed(2)}s | progress: ${(currentProgress * 100).toFixed(1)}%\n` +
+          `errors: ${debugErrors.length ? debugErrors.join(" ; ") : "none"}`;
+      }
 
       window.requestAnimationFrame(tickScrub);
     };
 
     window.requestAnimationFrame(tickScrub);
 
-    // Master ScrollTrigger controlling 0%-12% (Portal), 12%-88% (Scrub), 88%-100% (Exit)
-    ScrollTrigger.create({
-      trigger: heroSequence,
-      start: "top top",
-      end: () => {
-        // Total pinned scroll length: ~450vh on desktop (100 + 350), ~340vh on mobile (100 + 240)
-        const extraVh = window.innerWidth < 768 ? 2.4 : 3.5;
-        return "+=" + Math.round(window.innerHeight * extraVh);
-      },
-      pin: true,
-      scrub: true,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        const p = self.progress;
-        currentProgress = p;
+    // Shared ScrollTrigger onUpdate handler
+    const handleScrollUpdate = (self) => {
+      const p = self.progress;
+      currentProgress = p;
 
-        // --- PHASE 1: 0% to 12% (Circular Portal Reveal + Opening Text Lift & Fade) ---
-        if (p >= 0.125) {
-          // Disable clip-path once fully open so ultrawide/4K displays render edge-to-edge with zero overhead
-          videoPortal.style.clipPath = "none";
-          videoPortal.style.webkitClipPath = "none";
-        } else {
-          const revealT = clamp01(p / 0.12);
-          const revealEase = 1 - Math.pow(1 - revealT, 3);
-          const radiusPct = revealEase * 140; // 0% -> 140% covers even 21:9 ultrawide corners cleanly
-          const centerY = 66 - revealEase * 16; // Starts in negative space (66%), settles at 50%
+      // --- PHASE 1: 0% to 12% (Circular Portal Reveal + Opening Text Lift & Fade) ---
+      if (p >= 0.125) {
+        videoPortal.style.clipPath = "none";
+        videoPortal.style.webkitClipPath = "none";
+      } else {
+        const revealT = clamp01(p / 0.12);
+        const revealEase = 1 - Math.pow(1 - revealT, 3);
+        const radiusPct = revealEase * 140;
+        const centerY = 66 - revealEase * 16;
 
-          videoPortal.style.clipPath = `circle(${radiusPct.toFixed(2)}% at 50% ${centerY.toFixed(2)}%)`;
-          videoPortal.style.webkitClipPath = `circle(${radiusPct.toFixed(2)}% at 50% ${centerY.toFixed(2)}%)`;
-        }
+        videoPortal.style.clipPath = `circle(${radiusPct.toFixed(2)}% at 50% ${centerY.toFixed(2)}%)`;
+        videoPortal.style.webkitClipPath = `circle(${radiusPct.toFixed(2)}% at 50% ${centerY.toFixed(2)}%)`;
+      }
 
-        if (heroCopy) {
-          if (p > 0.001) heroCopy.style.animation = "none";
-          const textFade = 1 - clamp01(p / 0.09);
-          const liftY = clamp01(p / 0.12) * -56;
-          heroCopy.style.opacity = String(textFade);
-          heroCopy.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0)`;
-        }
+      if (heroCopy) {
+        if (p > 0.001) heroCopy.style.animation = "none";
+        const textFade = 1 - clamp01(p / 0.09);
+        const liftY = clamp01(p / 0.12) * -56;
+        heroCopy.style.opacity = String(textFade);
+        heroCopy.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0)`;
+      }
 
-        if (scrollIndicator) {
-          if (p > 0.001) scrollIndicator.style.animation = "none";
-          const cueFade = 1 - clamp01(p / 0.06);
-          scrollIndicator.style.opacity = String(cueFade);
-          scrollIndicator.style.transform = `translate3d(0, ${(clamp01(p / 0.06) * 14).toFixed(1)}px, 0)`;
-        }
+      if (scrollIndicator) {
+        if (p > 0.001) scrollIndicator.style.animation = "none";
+        const cueFade = 1 - clamp01(p / 0.06);
+        scrollIndicator.style.opacity = String(cueFade);
+        scrollIndicator.style.transform = `translate3d(0, ${(clamp01(p / 0.06) * 14).toFixed(1)}px, 0)`;
+      }
 
-        // --- PHASE 2: 12% to 88% (Smooth Forward & Backward Video Scrubbing) ---
-        const scrubT = clamp01((p - 0.12) / 0.76);
-        const maxFrameTime = Math.max(0, videoDuration - 0.04);
-        targetTime = scrubT * maxFrameTime;
+      // --- PHASE 2: 12% to 88% (Smooth Forward & Backward Video Scrubbing) ---
+      const scrubT = clamp01((p - 0.12) / 0.76);
+      const maxFrameTime = Math.max(0, videoDuration - 0.04);
+      targetTime = scrubT * maxFrameTime;
 
-        // --- PHASE 3: 88% to 100% (Hero Exit: Scale Down to ~82vw, 28px Radius, Royal Blue Glow) ---
-        const exitT = clamp01((p - 0.88) / 0.12);
-        const exitEase = 1 - Math.pow(1 - exitT, 2.5);
-        const scale = 1 - exitEase * 0.18; // 1.0 -> 0.82 (~82vw)
-        const radiusPx = exitEase * 28;
-        const glowAlpha = (exitEase * 0.34).toFixed(3);
-        const borderAlpha = (exitEase * 0.24).toFixed(3);
+      // --- PHASE 3: 88% to 100% (Hero Exit: Scale Down to ~82vw, 28px Radius, Royal Blue Glow) ---
+      const exitT = clamp01((p - 0.88) / 0.12);
+      const exitEase = 1 - Math.pow(1 - exitT, 2.5);
+      const scale = 1 - exitEase * 0.18;
+      const radiusPx = exitEase * 28;
+      const glowAlpha = (exitEase * 0.34).toFixed(3);
+      const borderAlpha = (exitEase * 0.24).toFixed(3);
 
-        videoFrame.style.transform = `scale(${scale.toFixed(4)})`;
-        videoFrame.style.borderRadius = `${radiusPx.toFixed(1)}px`;
-        videoFrame.style.boxShadow =
-          exitEase > 0.01
-            ? `0 28px 80px rgba(0, 0, 0, 0.75), 0 0 64px rgba(0, 82, 180, ${glowAlpha}), inset 0 0 0 1px rgba(255, 255, 255, ${borderAlpha})`
-            : "none";
+      videoFrame.style.transform = `scale(${scale.toFixed(4)})`;
+      videoFrame.style.borderRadius = `${radiusPx.toFixed(1)}px`;
+      videoFrame.style.boxShadow =
+        exitEase > 0.01
+          ? `0 28px 80px rgba(0, 0, 0, 0.75), 0 0 64px rgba(0, 82, 180, ${glowAlpha}), inset 0 0 0 1px rgba(255, 255, 255, ${borderAlpha})`
+          : "none";
 
-        // Smoothly transition hero backdrop from #000000 to #0A0A0C at exit
-        const bgVal = Math.round(exitEase * 10);
-        const bgBlue = Math.round(exitEase * 12);
-        heroSequence.style.backgroundColor = `rgb(${bgVal}, ${bgVal}, ${bgBlue})`;
-      },
+      const bgVal = Math.round(exitEase * 10);
+      const bgBlue = Math.round(exitEase * 12);
+      heroSequence.style.backgroundColor = `rgb(${bgVal}, ${bgVal}, ${bgBlue})`;
+    };
+
+    // Use gsap.matchMedia() for clean desktop (~450vh) vs. mobile (~340vh) heights
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 768px)", () => {
+      ScrollTrigger.create({
+        trigger: heroSequence,
+        start: "top top",
+        end: () => "+=" + Math.round(window.innerHeight * 3.5),
+        pin: true,
+        scrub: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: handleScrollUpdate,
+      });
+    });
+
+    mm.add("(max-width: 767px)", () => {
+      ScrollTrigger.create({
+        trigger: heroSequence,
+        start: "top top",
+        end: () => "+=" + Math.round(window.innerHeight * 2.4),
+        pin: true,
+        scrub: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: handleScrollUpdate,
+      });
     });
 
     // Reveal-up animations for downstream sections (safe on large monitors & anchor jumps)
