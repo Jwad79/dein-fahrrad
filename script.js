@@ -776,17 +776,21 @@
     const interactiveSelector = 'a, button, [role="button"], .hotspot';
     const textInputSelector = 'input, textarea, select, [contenteditable="true"]';
 
-    // --- Optional Web Audio API Bicycle Bell (Dual Metallic Sine Tones: 2180Hz & 2940Hz) ---
+    // --- Optional Real Bicycle Bell Audio (/audio/bike-bell.mp3) + Realistic Metallic Web Audio Fallback ---
     let bellEnabled = false;
     let audioCtx = null;
     let lastBellTs = 0;
+    let bellAudioFailed = false;
 
-    const playBikeBell = () => {
+    const bellAudio = new Audio("/audio/bike-bell.mp3");
+    bellAudio.preload = "auto";
+    bellAudio.volume = 0.6;
+    bellAudio.addEventListener("error", () => {
+      bellAudioFailed = true;
+    });
+
+    const playSynthesizedBikeBell = async () => {
       try {
-        const nowMs = performance.now();
-        if (nowMs - lastBellTs < 220) return;
-        lastBellTs = nowMs;
-
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
 
@@ -794,38 +798,69 @@
           audioCtx = new AudioContextClass();
         }
         if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
+          await audioCtx.resume();
         }
 
-        const t0 = audioCtx.currentTime;
-        const masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.0001, t0);
-        masterGain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.008);
-        masterGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.58);
-        masterGain.connect(audioCtx.destination);
+        const baseTime = audioCtx.currentTime;
+        // Classic chrome-brass inharmonic bell partials
+        const partials = [
+          { freq: 1620, type: "sine", gain: 0.34, decay: 0.48 },
+          { freq: 2410, type: "triangle", gain: 0.22, decay: 0.44 },
+          { freq: 3190, type: "sine", gain: 0.18, decay: 0.38 },
+          { freq: 4050, type: "sine", gain: 0.12, decay: 0.31 },
+        ];
 
-        // Fundamental metallic bell tone (2180 Hz)
-        const osc1 = audioCtx.createOscillator();
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(2180, t0);
-        osc1.connect(masterGain);
+        // Two fast ring bursts (0ms, 190ms), each with 2 micro-strikes (0ms, 75ms) like a spinning mechanical hammer
+        const strikeOffsets = [0, 0.075, 0.19, 0.265];
 
-        // Bright harmonic overtone (2940 Hz)
-        const osc2 = audioCtx.createOscillator();
-        const overtoneGain = audioCtx.createGain();
-        osc2.type = "sine";
-        osc2.frequency.setValueAtTime(2940, t0);
-        overtoneGain.gain.setValueAtTime(0.55, t0);
-        overtoneGain.gain.exponentialRampToValueAtTime(0.01, t0 + 0.34);
-        osc2.connect(overtoneGain);
-        overtoneGain.connect(masterGain);
+        strikeOffsets.forEach((offset, idx) => {
+          const t0 = baseTime + offset;
+          const strikeScale = idx % 2 === 0 ? 1 : 0.78;
 
-        osc1.start(t0);
-        osc2.start(t0);
-        osc1.stop(t0 + 0.6);
-        osc2.stop(t0 + 0.6);
+          partials.forEach((p) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = p.type;
+            osc.frequency.setValueAtTime(p.freq, t0);
+
+            const peak = p.gain * strikeScale * 0.24;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(peak, t0 + 0.002); // Crisp 2ms metallic attack
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + p.decay);
+
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start(t0);
+            osc.stop(t0 + p.decay + 0.02);
+          });
+        });
       } catch (_err) {
         // Safe silent fallback if audio playback is blocked by browser policy
+      }
+    };
+
+    const playBikeBell = async () => {
+      try {
+        const nowMs = performance.now();
+        if (nowMs - lastBellTs < 220) return;
+        lastBellTs = nowMs;
+
+        if (!bellAudioFailed) {
+          try {
+            // Clone when overlapping rapid clicks so ring tails never cut off awkwardly
+            const player = bellAudio.paused ? bellAudio : bellAudio.cloneNode();
+            player.volume = 0.6;
+            player.currentTime = 0;
+            await player.play();
+            return;
+          } catch (_audioErr) {
+            // Fall through smoothly to realistic Web Audio metallic bell
+          }
+        }
+
+        await playSynthesizedBikeBell();
+      } catch (_err) {
+        // Zero console errors even if autoplay or audio context is blocked
       }
     };
 
