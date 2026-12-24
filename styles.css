@@ -1797,6 +1797,146 @@ button:focus-visible {
   }
 }
 
+/* ==========================================================================
+   ROTATING BICYCLE SPROCKET CUSTOM CURSOR (DESKTOP FINE POINTER ONLY)
+   ========================================================================== */
+
+/* Only hide native cursor inside .gear-cursor-active on non-text interactive controls */
+html.gear-cursor-active a,
+html.gear-cursor-active button,
+html.gear-cursor-active .hotspot,
+html.gear-cursor-active .short-card,
+html.gear-cursor-active [role="button"],
+html.gear-cursor-active [role="tab"] {
+  cursor: none;
+}
+
+.gear-cursor-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.gear-cursor-layer.is-visible {
+  opacity: 1;
+}
+
+/* Center Royal Blue Dot */
+.gear-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.72),
+    0 0 10px rgba(0, 82, 180, 0.75);
+  will-change: transform;
+  transition: transform 0.14s ease, background-color 0.2s ease;
+}
+
+/* Outer Sprocket Container (28px default, scales to ~42px on interactive, ~52px on .hotspot) */
+.gear-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle,
+    rgba(10, 10, 14, 0.34) 0%,
+    rgba(10, 10, 14, 0.12) 62%,
+    rgba(10, 10, 14, 0) 74%
+  );
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  will-change: transform;
+  transition: filter 0.24s ease;
+}
+
+.gear-cursor-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  will-change: transform;
+}
+
+.gear-teeth {
+  fill: none;
+  stroke: #E4E4E7;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  transition: stroke 0.24s ease, stroke-width 0.24s ease;
+}
+
+.gear-inner-ring {
+  fill: none;
+  stroke: #A1A1AA;
+  stroke-width: 1.15;
+  opacity: 0.78;
+  transition: stroke 0.24s ease, opacity 0.24s ease;
+}
+
+.gear-radial-ticks {
+  fill: none;
+  stroke: #5DA2FF;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* Hover over Links / Buttons (~42px + Royal Blue teeth highlight + soft glow) */
+.gear-cursor-layer.is-interactive .gear-cursor-ring {
+  filter: drop-shadow(0 0 10px rgba(0, 82, 180, 0.72));
+}
+
+.gear-cursor-layer.is-interactive .gear-teeth {
+  stroke: #0052B4;
+  stroke-width: 2;
+}
+
+.gear-cursor-layer.is-interactive .gear-inner-ring {
+  stroke: #5DA2FF;
+  opacity: 0.95;
+}
+
+/* Hover over E-Scooter Hotspots (~52px + snap/lock + radial tick ring) */
+.gear-cursor-layer.is-hotspot .gear-cursor-ring {
+  filter: drop-shadow(0 0 14px rgba(0, 82, 180, 0.9));
+}
+
+.gear-cursor-layer.is-hotspot .gear-teeth {
+  stroke: #0052B4;
+  stroke-width: 1.9;
+}
+
+.gear-cursor-layer.is-hotspot .gear-inner-ring {
+  stroke: #FFFFFF;
+  opacity: 0.9;
+}
+
+.gear-cursor-layer.is-hotspot .gear-radial-ticks {
+  opacity: 1;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {
