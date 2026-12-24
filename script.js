@@ -1281,19 +1281,19 @@
 
       selectedDefect = {
         zoneLabel: zone.label,
-        itemTitle: zone.items[0] ? zone.items[0].title : "",
+        itemTitle: "",
         optionName: "",
         errorCode: "",
       };
 
-      zone.items.forEach((item, index) => {
+      zone.items.forEach((item) => {
         const card = document.createElement("div");
-        card.className = "repair-accordion" + (index === 0 ? " is-open" : "");
+        card.className = "repair-accordion";
 
         const trigger = document.createElement("button");
         trigger.type = "button";
         trigger.className = "repair-trigger";
-        trigger.setAttribute("aria-expanded", String(index === 0));
+        trigger.setAttribute("aria-expanded", "false");
         trigger.innerHTML = `
           <span class="repair-trigger-text">
             <span class="repair-title">${item.title}</span>
@@ -1308,7 +1308,7 @@
 
         const content = document.createElement("div");
         content.className = "repair-content";
-        content.hidden = index !== 0;
+        content.hidden = true;
 
         if (item.hasErrorLookup) {
           content.appendChild(buildErrorCodeLookup(item));
