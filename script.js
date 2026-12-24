@@ -488,6 +488,1027 @@
   };
 
   /* ========================================================================
+     3B. INTERAKTIVER 5-PUNKT E-SCOOTER SCHADENS-FINDER (GSAP CAMERA ZOOM)
+     ======================================================================== */
+  const SCOOTER_ERROR_CODES = [
+    // Xiaomi / Ninebot
+    { brand: "Xiaomi / Ninebot", code: "10", desc: "Kommunikation Display ↔ Controller gestört" },
+    { brand: "Xiaomi / Ninebot", code: "11–13", desc: "Motorphase A / B / C (Stromsensor / MOSFET)" },
+    { brand: "Xiaomi / Ninebot", code: "14", desc: "Gasgriff-Sensor (Hall-Sensor / Kabel)" },
+    { brand: "Xiaomi / Ninebot", code: "15", desc: "Bremssensor / Bremshebel (Hall-Sensor)" },
+    { brand: "Xiaomi / Ninebot", code: "16 / 17", desc: "Akku-MOS / Batteriewechsel-Schaltung" },
+    { brand: "Xiaomi / Ninebot", code: "18", desc: "Motor Hall-Sensor defekt oder Kabelbruch" },
+    { brand: "Xiaomi / Ninebot", code: "19 / 24", desc: "Akkuspannung abnormal (Unter-/Überspannung)" },
+    { brand: "Xiaomi / Ninebot", code: "21", desc: "BMS-Kommunikation zum Akku unterbrochen" },
+    { brand: "Xiaomi / Ninebot", code: "22 / 23 / 27 / 35", desc: "Passwort / Seriennummer nicht aktiv oder fehlerhaft" },
+    { brand: "Xiaomi / Ninebot", code: "26 / 31", desc: "Controller-Speicher / Softwarefehler" },
+    { brand: "Xiaomi / Ninebot", code: "28 / 29", desc: "MOSFET-Kurzschluss auf dem Controller" },
+    { brand: "Xiaomi / Ninebot", code: "39", desc: "Akku-Temperatursensor / Akku überhitzt" },
+    { brand: "Xiaomi / Ninebot", code: "40", desc: "Controller-Temperatur zu hoch" },
+    // SoFlow / Navee
+    { brand: "SoFlow / Navee", code: "E1", desc: "Kommunikationsfehler Display ↔ Controller" },
+    { brand: "SoFlow / Navee", code: "E2", desc: "Bremssensor / Bremshebel Fehler" },
+    { brand: "SoFlow / Navee", code: "E3", desc: "Gashebel / Gasgriff-Sensor Fehler" },
+    { brand: "SoFlow / Navee", code: "E4", desc: "Motor Hall-Sensor / MOS-Stufe" },
+    { brand: "SoFlow / Navee", code: "E5", desc: "Steuerung / Controller-Fehler" },
+    // ePowerFun
+    { brand: "ePowerFun", code: "E1", desc: "Bremssensor / Bremshebel Fehler" },
+    { brand: "ePowerFun", code: "E2", desc: "Gasgriff-Sensor Fehler" },
+    { brand: "ePowerFun", code: "E3", desc: "Kommunikationsfehler Display ↔ Controller" },
+    { brand: "ePowerFun", code: "E7", desc: "Motor Hall-Sensor Fehler" },
+    { brand: "ePowerFun", code: "E8", desc: "Motorphase / Motorstrom-Fehler" },
+    // Universal
+    { brand: "Universal", code: "E01", desc: "Motor- oder Akku-Störung" },
+    { brand: "Universal", code: "E02", desc: "Gashebel-Signal fehlerhaft" },
+    { brand: "Universal", code: "E03", desc: "Controller / Steuergerät defekt" },
+    { brand: "Universal", code: "E04", desc: "Bremssensor oder Spannung außerhalb Bereich" },
+    { brand: "Universal", code: "E05–E09", desc: "Steuerung, Spannung oder Phasenfehler" },
+  ];
+
+  const SCOOTER_ZONES = {
+    cockpit: {
+      id: "cockpit",
+      number: "BEREICH 01",
+      label: "1. Cockpit & Gas/Bremse",
+      subtitle: "Dashboard, Fehlercodes, Gashebel, Bremshebel & Beleuchtung.",
+      x: 35.5,
+      y: 11,
+      scale: 2.5,
+      items: [
+        {
+          id: "error-code",
+          title: "Display zeigt Fehlercode",
+          summary: "Fehlercodes direkt nachschlagen — inkl. Xiaomi, Ninebot, SoFlow, Navee & ePowerFun.",
+          hasErrorLookup: true,
+          price: null,
+          options: [
+            {
+              name: "Systemdiagnose & Fehlerauslesung vor Ort",
+              pro: "Exakte Ursache ohne unnötigen Teiletausch",
+              con: "Je nach Befund folgt ggf. Ersatzteilbestellung",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "display-dead",
+          title: "Display geht nicht an / Wasserschaden",
+          summary: "Schwarzes Dashboard, Flackern oder Feuchtigkeit nach Regenfahrt.",
+          price: null,
+          options: [
+            {
+              name: "Platine & Stecker prüfen / reinigen",
+              pro: "Original-Dashboard bleibt oft erhalten",
+              con: "Bei starker Korrosion nicht immer dauerhaft",
+              price: null,
+            },
+            {
+              name: "Neues Dashboard verbauen",
+              pro: "100 % zuverlässig & sauber abgedichtet",
+              con: "Kompletttausch der Einheit nötig",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "throttle",
+          title: "Gashebel klemmt / reagiert nicht",
+          summary: "Kein Vortrieb, ruckelndes Gas oder klemmende Rückholfeder.",
+          price: null,
+          options: [
+            {
+              name: "Reinigen & Feder justieren",
+              pro: "Schnelle Lösung bei mechanischem Klemmen",
+              con: "Hilft nicht bei defektem Hall-Sensor",
+              price: null,
+            },
+            {
+              name: "Neuen Gashebel mit Hall-Sensor tauschen",
+              pro: "Präzise Dosierung & kein Fehlercode 14/E2",
+              con: "Neuteil-Montage am Lenker erforderlich",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "brake-lever",
+          title: "Bremssensor / Bremshebel defekt",
+          summary: "Scooter nimmt kein Gas an (Fehler 15/E2) oder Hebel gebrochen.",
+          price: null,
+          options: [
+            {
+              name: "Hebel & Sensor justieren",
+              pro: "Schnell behoben, wenn nur der Kontakt hängt",
+              con: "Bei gebrochenem Gehäuse nicht ausreichend",
+              price: null,
+            },
+            {
+              name: "Bremshebel komplett tauschen",
+              pro: "Volle Sicherheit & sauberer Rekuperations-Kontakt",
+              con: "Kompletter Austausch inkl. Kabelverbindung",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "cockpit-parts",
+          title: "Frontlicht, Klingel oder Griffe defekt",
+          summary: "Ausgefallene LED, gebrochene Klingel oder abgegriffene Lenkergriffe.",
+          price: null,
+          options: [
+            {
+              name: "Original-Ersatzteil",
+              pro: "Werkseitige Optik & perfekte Passform",
+              con: "Standard-Lichtleistung & Seriengriffe",
+              price: null,
+            },
+            {
+              name: "Upgrade StVZO-LED / Ergonomie-Griffe",
+              pro: "Deutlich bessere Sicht & spürbar mehr Komfort",
+              con: "Leicht veränderter Look am Cockpit",
+              price: null,
+            },
+          ],
+        },
+      ],
+    },
+    folding: {
+      id: "folding",
+      number: "BEREICH 02",
+      label: "2. Klappgelenk & Kabel",
+      subtitle: "Lenkstange, Faltmechanismus, Hauptkabelbaum & Lenkkopflager.",
+      x: 21.5,
+      y: 56,
+      scale: 2.4,
+      items: [
+        {
+          id: "stem-play",
+          title: "Lenkstange wackelt / hat Spiel",
+          summary: "Spürbares Wackeln beim Bremsen oder Anfahren im Klappbereich.",
+          price: null,
+          options: [
+            {
+              name: "Nachstellen & mit Schraubensicherung fixieren",
+              pro: "Sofort wieder spielfrei, wenn Bolzen intakt",
+              con: "Bei ausgeschlagenem Gelenk nur kurzfristig",
+              price: null,
+            },
+            {
+              name: "Bolzen / Gelenk tauschen",
+              pro: "Dauerhaft stabil & sicher auch bei täglicher Nutzung",
+              con: "Aufwendigere Demontage am Vorbau",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "folding-latch",
+          title: "Klappmechanismus klemmt / gebrochen",
+          summary: "Verschluss rastet nicht sauber ein oder Hebel ist angerissen.",
+          price: null,
+          options: [
+            {
+              name: "Verriegelungshaken ersetzen",
+              pro: "Gezielter Tausch des Verschleißteils",
+              con: "Restmechanik bleibt Originalzustand",
+              price: null,
+            },
+            {
+              name: "Verstärktes Klappgelenk verbauen",
+              pro: "Hohe Belastbarkeit & deutlich weniger Spiel",
+              con: "Komplettumbau der Faltmechanik",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "cable-break",
+          title: "Kabelbruch / Wackelkontakt im Lenkrohr",
+          summary: "Aussetzer beim Lenken oder plötzlicher Verbindungsabbruch (Fehler 10/E1).",
+          price: null,
+          options: [
+            {
+              name: "Kabel professionell löten & isolieren",
+              pro: "Schnelle Reparatur bei punktueller Bruchstelle",
+              con: "Bei stark geknicktem Kabel weniger langlebig",
+              price: null,
+            },
+            {
+              name: "Kompletten Hauptkabelbaum tauschen",
+              pro: "Saubere Neuverlegung ohne Schwachstellen",
+              con: "Mehr Arbeitszeit durch komplette Verlegung",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "headset",
+          title: "Lenkkopflager knackt / schwergängig",
+          summary: "Rastpunkte beim Lenken oder Knackgeräusche beim Bremsen.",
+          price: null,
+          options: [
+            {
+              name: "Reinigen, fetten & einstellen",
+              pro: "Kein Neuteil nötig, wenn Lagerschalen glatt sind",
+              con: "Hilft nicht bei eingelaufenen oder rostigen Kugeln",
+              price: null,
+            },
+            {
+              name: "Neues Kugellager verbauen",
+              pro: "Seidenweiches, spielfreies Lenkgefühl",
+              con: "Gabel- und Vorbau-Demontage erforderlich",
+              price: null,
+            },
+          ],
+        },
+      ],
+    },
+    "front-wheel": {
+      id: "front-wheel",
+      number: "BEREICH 03",
+      label: "3. Vorderrad & Bremse",
+      subtitle: "Vorderreifen, Scheibenbremse, Radlager & Vordergabel.",
+      x: 20,
+      y: 84,
+      scale: 2.5,
+      items: [
+        {
+          id: "front-tire",
+          title: "Reifen platt / abgefahren",
+          summary: "Luftverlust, eingefahrene Scherbe oder abgefahrenes Profil am Vorderrad.",
+          price: null,
+          options: [
+            {
+              name: "Tubeless-Luftreifen",
+              pro: "Top Federung, satter Grip & angenehmes Abrollverhalten",
+              con: "Kann durch spitze Gegenstände wieder platt gehen",
+              price: null,
+            },
+            {
+              name: "Schlauchreifen",
+              pro: "Komfortables Fahrgefühl & einfacher Luftdruck-Ausgleich",
+              con: "Anfälliger für Durchstiche und Quetschplatten",
+              price: null,
+            },
+            {
+              name: "Vollgummi- / Wabenreifen",
+              pro: "100 % pannensicher — geht nie wieder platt",
+              con: "Spürbar härteres Fahrgefühl auf Kopfsteinpflaster",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "front-brake",
+          title: "Vorderradbremse bremst schlecht / schleift",
+          summary: "Langer Bremsweg, Quietschen oder Schleifgeräusch an der Bremsscheibe.",
+          price: null,
+          options: [
+            {
+              name: "Reinigen & einstellen",
+              pro: "Sofort spürbar knackiger Druckpunkt ohne Neuteile",
+              con: "Nur sinnvoll, solange Beläge noch genug Stärke haben",
+              price: null,
+            },
+            {
+              name: "Neue Bremsbeläge",
+              pro: "Volle Bremskraft & schont die Bremsscheibe",
+              con: "Kurze Einbremsphase auf den ersten Kilometern",
+              price: null,
+            },
+            {
+              name: "Neue Bremsscheibe inkl. Ausrichtung",
+              pro: "Kein Schleifen mehr bei verzogener Scheibe",
+              con: "Kompletter Scheiben- und Ausrichtservice",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "front-bearing",
+          title: "Radlager macht Geräusche / Rad eiert",
+          summary: "Mahlendes Laufgeräusch, spürbares Spiel oder unrunder Rundlauf.",
+          price: null,
+          options: [
+            {
+              name: "Radlager tauschen",
+              pro: "Leiser, leichter Lauf & schont die Achse",
+              con: "Löst keine verbogene Felge",
+              price: null,
+            },
+            {
+              name: "Felge ersetzen",
+              pro: "Perfekter Rundlauf nach Bordstein-Treffer",
+              con: "Kompletter Rad-Umbau inkl. Reifenmontage",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "front-fork",
+          title: "Vordergabel / Federung defekt",
+          summary: "Gabel federt nicht sauber, schlägt durch oder steht schief.",
+          price: null,
+          options: [
+            {
+              name: "Warten & schmieren",
+              pro: "Stellt sauberes Ansprechverhalten wieder her",
+              con: "Nicht möglich bei verbogener Gabel oder Bruch",
+              price: null,
+            },
+            {
+              name: "Federelement / Gabel tauschen",
+              pro: "Wieder volle Spurtreue & sichere Dämpfung",
+              con: "Ersatzteil-Einbau an der Front erforderlich",
+              price: null,
+            },
+          ],
+        },
+      ],
+    },
+    battery: {
+      id: "battery",
+      number: "BEREICH 04",
+      label: "4. Akku & Controller",
+      subtitle: "Batteriefach, BMS, Ladebuchse, Steuergerät & Seitenständer.",
+      x: 51,
+      y: 79,
+      scale: 2.3,
+      items: [
+        {
+          id: "no-power",
+          title: "Scooter geht nicht an (Akku voll)",
+          summary: "Kein Einschalten trotz geladenem Akku oder plötzlicher Totalausfall.",
+          price: null,
+          options: [
+            {
+              name: "Diagnose & BMS-Reset",
+              pro: "Löst Schutzabschaltungen ohne Teiletausch",
+              con: "Wenn Controller defekt ist, folgt Austausch",
+              price: null,
+            },
+            {
+              name: "Controller tauschen",
+              pro: "Behebt dauerhaft Elektronik- und Startfehler",
+              con: "Neues Steuergerät + Kopplung nötig",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "charging-port",
+          title: "Akku lädt nicht / Ladebuchse defekt",
+          summary: "Ladegerät bleibt grün, Wackelkontakt oder verschmorte Ladebuchse.",
+          price: null,
+          options: [
+            {
+              name: "Ladebuchse & Sicherung tauschen",
+              pro: "Sauberer Kontakt & sicherer Ladevorgang",
+              con: "Prüfung des Ladegeräts zusätzlich sinnvoll",
+              price: null,
+            },
+            {
+              name: "Ladegerät / BMS prüfen",
+              pro: "Klärt präzise, ob Netzteil oder Akku-BMS schuld ist",
+              con: "Ggf. separates Ersatz-Ladegerät erforderlich",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "low-range",
+          title: "Reichweite gering / schaltet unter Last ab",
+          summary: "Starker Einbruch an Steigungen oder sehr kurze Fahrstrecke.",
+          price: null,
+          options: [
+            {
+              name: "Kapazitätstest & Balancing",
+              pro: "Klare Aussage zum echten Zellzustand",
+              con: "Kann stark gealterte Zellen nicht verjüngen",
+              price: null,
+            },
+            {
+              name: "Neuer Ersatzakku (Original / Upgrade)",
+              pro: "Volle Power & Reichweite wie am ersten Tag",
+              con: "Kompletter Akkutausch im Trittbrett",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "controller-short",
+          title: "Controller überhitzt / Kurzschluss (Fehler 11–13, 28, 29, 40)",
+          summary: "Schwer drehendes Rad, verbrannter Geruch oder MOSFET-Fehlercode.",
+          price: null,
+          options: [
+            {
+              name: "Controller tauschen & koppeln",
+              pro: "Stellt die volle Antriebssteuerung wieder her",
+              con: "Motorkabel müssen unbedingt mitgeprüft werden",
+              price: null,
+            },
+            {
+              name: "Controller + Motorkabel-Check",
+              pro: "Verhindert Folgeschäden durch geschmolzene Phasenstecker",
+              con: "Umfassendere Diagnose am Antriebsstrang",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "water-damage",
+          title: "Wasserschaden im Akkufach",
+          summary: "Feuchtigkeit im Unterboden nach starkem Regen oder Pfützen.",
+          price: null,
+          options: [
+            {
+              name: "Sofort-Trocknung & Platinenreinigung",
+              pro: "Rettet oft Elektronik, wenn frühzeitig gebracht",
+              con: "Keine Garantie bei bereits korrodierten Bauteilen",
+              price: null,
+            },
+            {
+              name: "Teiletausch + neue Abdichtung",
+              pro: "Zuverlässige Funktion & besserer Nässeschutz",
+              con: "Austausch betroffener Komponenten nötig",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "kickstand",
+          title: "Seitenständer gebrochen / Matte löst sich",
+          summary: "Scooter steht unsicher oder Trittbrett-Gummimatte wellt sich.",
+          price: null,
+          options: [
+            {
+              name: "Original-Ständer",
+              pro: "Serienmäßige Passform & unauffälliger Look",
+              con: "Bei schwerer Beladung anfälliger",
+              price: null,
+            },
+            {
+              name: "Verstärkter Alu-Ständer",
+              pro: "Deutlich stabilerer Stand & langlebiger",
+              con: "Minimal markantere Bauform",
+              price: null,
+            },
+          ],
+        },
+      ],
+    },
+    "rear-motor": {
+      id: "rear-motor",
+      number: "BEREICH 05",
+      label: "5. Motor & Hinterrad",
+      subtitle: "Nabenmotor, Hinterreifen, Bremse, Federung & Rücklicht.",
+      x: 78,
+      y: 82,
+      scale: 2.5,
+      items: [
+        {
+          id: "rear-tire",
+          title: "Reifen platt / abgefahren",
+          summary: "Platter Hinterreifen am Motor — fachgerechte Montage ohne Kabelschaden.",
+          price: null,
+          options: [
+            {
+              name: "Tubeless-Luftreifen",
+              pro: "Federt angenehm & bietet top Grip am Antriebsrad",
+              con: "Kann durch Scherben wieder platt gehen",
+              price: null,
+            },
+            {
+              name: "Schlauchreifen",
+              pro: "Komfortabel & geschmeidig auf unebenem Asphalt",
+              con: "Pannenanfälliger bei zu wenig Luftdruck",
+              price: null,
+            },
+            {
+              name: "Vollgummi- / Wabenreifen",
+              pro: "Nie wieder platt — ideal für tägliche Pendelstrecken",
+              con: "Härteres Abrollgefühl als Luftreifen",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "hall-sensor",
+          title: "Motor geht nicht an / ruckelt / Hall-Sensor (Fehler 18)",
+          summary: "Motor stottert beim Anfahren oder zeigt Hall-Sensor-Fehlercode.",
+          price: null,
+          options: [
+            {
+              name: "Hall-Sensor-Platine reparieren",
+              pro: "Günstiger & dein Originalmotor bleibt erhalten",
+              con: "Erfordert Öffnen und Feinlötung im Motor",
+              price: null,
+            },
+            {
+              name: "Kompletter Nabenmotor-Tausch",
+              pro: "Schneller erledigt & alle Motorkomponenten neu",
+              con: "Komplette Antriebseinheit wird ersetzt",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "motor-noise",
+          title: "Motor macht Geräusche (Schleifen / Klackern)",
+          summary: "Ungewöhnliches Schleifen, Rattern oder Brummen beim Fahren.",
+          price: null,
+          options: [
+            {
+              name: "Motorlager tauschen & Stator reinigen",
+              pro: "Beseitigt Lagerschäden & schmutzbedingtes Schleifen",
+              con: "Reicht nicht bei defekter Stator-Wicklung",
+              price: null,
+            },
+            {
+              name: "Kompletten Motor tauschen",
+              pro: "Wieder flüsterleiser, kraftvoller Antrieb",
+              con: "Kompletttausch der hinteren Nabe",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "rear-wobble",
+          title: "Motor / Hinterrad wackelt",
+          summary: "Seitliches Spiel am Hinterrad oder lockere Achsaufnahme.",
+          price: null,
+          options: [
+            {
+              name: "Achsmuttern & Verdrehsicherung fixieren",
+              pro: "Schnell wieder fest & schützt das Motorkabel",
+              con: "Behebt keine ausgeschlagenen Lager",
+              price: null,
+            },
+            {
+              name: "Motor- / Schwingenlager tauschen",
+              pro: "Stabile Spurführung ohne Spiel",
+              con: "Hinterbau-Demontage erforderlich",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "rear-brake",
+          title: "Hinterradbremse funktioniert nicht / hält nicht",
+          summary: "Schwache Bremswirkung, gerissener Zug oder klemmender Bremssattel.",
+          price: null,
+          options: [
+            {
+              name: "Bremszug / Sattel einstellen",
+              pro: "Schnell wieder sauberer Druckpunkt",
+              con: "Hilft nicht bei abgefahrenen Belägen",
+              price: null,
+            },
+            {
+              name: "Neue Bremsbeläge",
+              pro: "Sichere Verzögerung ohne Quietschen",
+              con: "Ersetzt keine verzogene Bremsscheibe",
+              price: null,
+            },
+            {
+              name: "Neue Bremsscheibe & Sattel",
+              pro: "Maximale Bremsleistung & zuverlässige Funktion",
+              con: "Umfassender Austausch der hinteren Bremse",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "rear-light-fender",
+          title: "Rücklicht / Bremslicht defekt oder Schutzblech gebrochen",
+          summary: "Dunkles Rücklicht, abgerissenes Kabel oder klapperndes Schutzblech.",
+          price: null,
+          options: [
+            {
+              name: "Rücklichtkabel reparieren",
+              pro: "Schnelle Lösung bei durchgescheuertem Kabel",
+              con: "Schutzblech bleibt alt, falls bereits angerissen",
+              price: null,
+            },
+            {
+              name: "Neues Schutzblech inkl. LED-Rücklicht",
+              pro: "Sauberer Spritzschutz & StVZO-konforme Sichtbarkeit",
+              con: "Kompletttausch hinten nötig",
+              price: null,
+            },
+          ],
+        },
+        {
+          id: "rear-suspension",
+          title: "Hintere Federung quietscht / gebrochen",
+          summary: "Quietschgeräusche beim Einfedern oder gebrochenes Federbein.",
+          price: null,
+          options: [
+            {
+              name: "Reinigen & schmieren",
+              pro: "Beseitigt Quietschen & verbessert das Ansprechen",
+              con: "Nicht ausreichend bei Federbruch",
+              price: null,
+            },
+            {
+              name: "Neues Federbein verbauen",
+              pro: "Wieder ruhiges, komfortables Fahrwerk",
+              con: "Austausch des Dämpfers erforderlich",
+              price: null,
+            },
+          ],
+        },
+      ],
+    },
+  };
+
+  const initScooterFinder = () => {
+    const stage = document.getElementById("finder-stage");
+    const viewport = document.getElementById("finder-viewport");
+    const zoomLayer = document.getElementById("finder-zoom-layer");
+    const backBtn = document.getElementById("finder-back-btn");
+    const backdrop = document.getElementById("finder-backdrop");
+    const panel = document.getElementById("finder-panel");
+    const panelEyebrow = document.getElementById("finder-panel-eyebrow");
+    const panelTitle = document.getElementById("finder-panel-title");
+    const panelSubtitle = document.getElementById("finder-panel-subtitle");
+    const panelBody = document.getElementById("finder-panel-body");
+    const panelClose = document.getElementById("finder-panel-close");
+    const ctaBtn = document.getElementById("finder-cta-btn");
+    const defectBanner = document.getElementById("selected-defect-banner");
+    const defectText = document.getElementById("selected-defect-text");
+    const defectClear = document.getElementById("selected-defect-clear");
+    const whatsappBtn = document.getElementById("contact-whatsapp-btn");
+    const emailBtn = document.getElementById("contact-email-btn");
+
+    if (!stage || !viewport || !zoomLayer || !panel || !panelBody) return;
+
+    const hotspots = Array.from(stage.querySelectorAll(".hotspot"));
+    let activeZoneId = null;
+    let selectedDefect = {
+      zoneLabel: "",
+      itemTitle: "",
+      optionName: "",
+      errorCode: "",
+    };
+
+    const computeZoomTransform = (zone) => {
+      const stageW = viewport.clientWidth || stage.clientWidth;
+      const stageH = viewport.clientHeight || stage.clientHeight;
+      const layerW = zoomLayer.clientWidth || stageW;
+      const layerH = zoomLayer.clientHeight || stageH;
+      const isMobile = window.innerWidth <= 960;
+
+      // On desktop, frame the zoomed area cleanly in the left 54% while the detail panel sits on the right
+      const targetScreenX = isMobile ? 0.5 : 0.27;
+      const targetScreenY = 0.5;
+      const zoomScale = isMobile ? Math.min(zone.scale, 2.15) : zone.scale;
+
+      const fx = zone.x / 100;
+      const fy = zone.y / 100;
+
+      const tx = (targetScreenX - 0.5) * stageW - (fx - 0.5) * layerW * zoomScale;
+      const ty = (targetScreenY - 0.5) * stageH - (fy - 0.5) * layerH * zoomScale;
+
+      return { scale: zoomScale, x: tx, y: ty };
+    };
+
+    const buildErrorCodeLookup = (item) => {
+      const wrap = document.createElement("div");
+      wrap.className = "error-lookup";
+
+      const searchInput = document.createElement("input");
+      searchInput.type = "search";
+      searchInput.className = "error-search-input";
+      searchInput.placeholder = "Fehlercode oder Begriff suchen (z. B. 14, 18, E3, Bremse)...";
+      searchInput.setAttribute("aria-label", "Fehlercode suchen");
+
+      const brands = ["Alle", "Xiaomi / Ninebot", "SoFlow / Navee", "ePowerFun", "Universal"];
+      let currentBrand = "Alle";
+
+      const tabs = document.createElement("div");
+      tabs.className = "error-brand-tabs";
+      tabs.setAttribute("role", "tablist");
+
+      const beepNote = document.createElement("p");
+      beepNote.className = "error-beep-note";
+      beepNote.textContent = "Piepcode-Hinweis (Xiaomi/Ninebot): Langer Piepton = Zehnerstelle (10er), kurzer Piepton = Einerstelle (1er).";
+
+      const list = document.createElement("div");
+      list.className = "error-code-list";
+
+      const renderCodes = () => {
+        const query = searchInput.value.trim().toLowerCase();
+        list.innerHTML = "";
+
+        const filtered = SCOOTER_ERROR_CODES.filter((entry) => {
+          const brandOk = currentBrand === "Alle" || entry.brand === currentBrand;
+          const queryOk =
+            !query ||
+            entry.code.toLowerCase().includes(query) ||
+            entry.desc.toLowerCase().includes(query) ||
+            entry.brand.toLowerCase().includes(query);
+          return brandOk && queryOk;
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "option-note";
+          empty.textContent = "Kein passender Code gefunden — wir lesen deinen Scooter direkt in der Werkstatt aus.";
+          list.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((entry) => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "error-code-row";
+          const codeLabel = `${entry.brand}: Fehler ${entry.code} (${entry.desc})`;
+          if (selectedDefect.errorCode === codeLabel) {
+            row.classList.add("is-selected");
+          }
+          row.innerHTML = `
+            <span class="error-code-badge">${entry.code}</span>
+            <span class="error-code-desc">${entry.desc}</span>
+            <span class="error-code-brand">${entry.brand}</span>
+          `;
+          row.addEventListener("click", () => {
+            selectedDefect.itemTitle = item.title;
+            selectedDefect.errorCode = codeLabel;
+            list.querySelectorAll(".error-code-row").forEach((r) => r.classList.remove("is-selected"));
+            row.classList.add("is-selected");
+          });
+          list.appendChild(row);
+        });
+      };
+
+      brands.forEach((brand) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "error-brand-tab" + (brand === currentBrand ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(brand === currentBrand));
+        btn.textContent = brand;
+        btn.addEventListener("click", () => {
+          currentBrand = brand;
+          tabs.querySelectorAll(".error-brand-tab").forEach((t) => {
+            const active = t === btn;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+          renderCodes();
+        });
+        tabs.appendChild(btn);
+      });
+
+      searchInput.addEventListener("input", renderCodes);
+
+      wrap.appendChild(searchInput);
+      wrap.appendChild(tabs);
+      wrap.appendChild(beepNote);
+      wrap.appendChild(list);
+      renderCodes();
+
+      return wrap;
+    };
+
+    const renderZonePanel = (zone) => {
+      panelEyebrow.textContent = zone.number;
+      panelTitle.textContent = zone.label;
+      panelSubtitle.textContent = zone.subtitle;
+      panelBody.innerHTML = "";
+      panelBody.scrollTop = 0;
+
+      selectedDefect = {
+        zoneLabel: zone.label,
+        itemTitle: zone.items[0] ? zone.items[0].title : "",
+        optionName: "",
+        errorCode: "",
+      };
+
+      zone.items.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "repair-accordion" + (index === 0 ? " is-open" : "");
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "repair-trigger";
+        trigger.setAttribute("aria-expanded", String(index === 0));
+        trigger.innerHTML = `
+          <span class="repair-trigger-text">
+            <span class="repair-title">${item.title}</span>
+            <span class="repair-summary">${item.summary}</span>
+          </span>
+          <span class="repair-chevron" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        `;
+
+        const content = document.createElement("div");
+        content.className = "repair-content";
+        content.hidden = index !== 0;
+
+        if (item.hasErrorLookup) {
+          content.appendChild(buildErrorCodeLookup(item));
+        }
+
+        if (Array.isArray(item.options) && item.options.length > 0) {
+          const optGrid = document.createElement("div");
+          optGrid.className = "option-grid";
+
+          item.options.forEach((opt) => {
+            const optBtn = document.createElement("button");
+            optBtn.type = "button";
+            optBtn.className = "option-card";
+            optBtn.innerHTML = `
+              <div class="option-head">
+                <span class="option-name">${opt.name}</span>
+                <span class="option-check" aria-hidden="true">✓</span>
+              </div>
+              <div class="option-pros-cons">
+                <span class="option-pro">+ ${opt.pro}</span>
+                <span class="option-con">− ${opt.con}</span>
+              </div>
+            `;
+
+            optBtn.addEventListener("click", () => {
+              const alreadySelected = optBtn.classList.contains("is-selected");
+              panelBody.querySelectorAll(".option-card").forEach((c) => c.classList.remove("is-selected"));
+              if (!alreadySelected) {
+                optBtn.classList.add("is-selected");
+                selectedDefect.itemTitle = item.title;
+                selectedDefect.optionName = opt.name;
+              } else {
+                selectedDefect.optionName = "";
+              }
+            });
+
+            optGrid.appendChild(optBtn);
+          });
+
+          content.appendChild(optGrid);
+        }
+
+        trigger.addEventListener("click", () => {
+          const isOpen = card.classList.contains("is-open");
+          panelBody.querySelectorAll(".repair-accordion").forEach((acc) => {
+            acc.classList.remove("is-open");
+            const t = acc.querySelector(".repair-trigger");
+            const c = acc.querySelector(".repair-content");
+            if (t) t.setAttribute("aria-expanded", "false");
+            if (c) c.hidden = true;
+          });
+
+          if (!isOpen) {
+            card.classList.add("is-open");
+            trigger.setAttribute("aria-expanded", "true");
+            content.hidden = false;
+            selectedDefect.itemTitle = item.title;
+          }
+        });
+
+        card.appendChild(trigger);
+        card.appendChild(content);
+        panelBody.appendChild(card);
+      });
+    };
+
+    const openZone = (zoneId) => {
+      const zone = SCOOTER_ZONES[zoneId];
+      if (!zone) return;
+
+      activeZoneId = zoneId;
+      stage.classList.add("is-zoomed");
+      panel.setAttribute("aria-hidden", "false");
+
+      hotspots.forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.zone === zoneId);
+      });
+
+      renderZonePanel(zone);
+
+      // Delay transform calculation by 1 frame on mobile so collapsed viewport height is settled
+      window.requestAnimationFrame(() => {
+        const target = computeZoomTransform(zone);
+        if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+          gsap.to(zoomLayer, {
+            scale: target.scale,
+            x: target.x,
+            y: target.y,
+            duration: 0.75,
+            ease: "power3.inOut",
+            overwrite: true,
+          });
+        } else {
+          zoomLayer.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) scale(${target.scale})`;
+        }
+      });
+    };
+
+    const resetZoom = () => {
+      if (!activeZoneId) return;
+      activeZoneId = null;
+      stage.classList.remove("is-zoomed");
+      panel.setAttribute("aria-hidden", "true");
+      hotspots.forEach((btn) => btn.classList.remove("is-active"));
+
+      if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+        gsap.to(zoomLayer, {
+          scale: 1,
+          x: 0,
+          y: 0,
+          duration: 0.75,
+          ease: "power3.inOut",
+          overwrite: true,
+        });
+      } else {
+        zoomLayer.style.transform = "translate3d(0, 0, 0) scale(1)";
+      }
+    };
+
+    hotspots.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const zoneId = btn.dataset.zone;
+        if (zoneId === activeZoneId) {
+          resetZoom();
+        } else {
+          openZone(zoneId);
+        }
+      });
+    });
+
+    if (backBtn) backBtn.addEventListener("click", resetZoom);
+    if (panelClose) panelClose.addEventListener("click", resetZoom);
+    if (backdrop) backdrop.addEventListener("click", resetZoom);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && activeZoneId) {
+        resetZoom();
+      }
+    });
+
+    // Re-center zoomed view cleanly on viewport resize
+    window.addEventListener("resize", () => {
+      if (!activeZoneId) return;
+      const zone = SCOOTER_ZONES[activeZoneId];
+      if (!zone) return;
+      const target = computeZoomTransform(zone);
+      if (typeof gsap !== "undefined") {
+        gsap.set(zoomLayer, { scale: target.scale, x: target.x, y: target.y });
+      } else {
+        zoomLayer.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) scale(${target.scale})`;
+      }
+    });
+
+    // CTA: Pre-fill selected defect in #standort + WhatsApp/E-Mail links and scroll smoothly
+    const updateContactPrefill = (summaryText) => {
+      if (defectBanner && defectText) {
+        if (summaryText) {
+          defectText.textContent = summaryText;
+          defectBanner.hidden = false;
+        } else {
+          defectText.textContent = "";
+          defectBanner.hidden = true;
+        }
+      }
+
+      if (whatsappBtn) {
+        whatsappBtn.href = summaryText
+          ? `https://wa.me/4915752935722?text=${encodeURIComponent(`Hallo Dein Fahrrad Team, ich möchte eine E-Scooter Reparatur anfragen:\n${summaryText}`)}`
+          : "https://wa.me/4915752935722";
+      }
+
+      if (emailBtn) {
+        emailBtn.href = summaryText
+          ? `mailto:deinfahrradindortmund@yahoo.com?subject=${encodeURIComponent("E-Scooter Reparaturanfrage")}&body=${encodeURIComponent(`Hallo Dein Fahrrad Team,\n\nich möchte folgende E-Scooter Reparatur anfragen:\n${summaryText}\n\nViele Grüße`)}`
+          : "mailto:deinfahrradindortmund@yahoo.com";
+      }
+    };
+
+    if (ctaBtn) {
+      ctaBtn.addEventListener("click", () => {
+        const parts = [selectedDefect.zoneLabel];
+        if (selectedDefect.itemTitle) parts.push(selectedDefect.itemTitle);
+        if (selectedDefect.errorCode) parts.push(selectedDefect.errorCode);
+        if (selectedDefect.optionName) parts.push(`Option: ${selectedDefect.optionName}`);
+        const summary = parts.filter(Boolean).join(" · ");
+
+        updateContactPrefill(summary);
+        const contactEl = document.getElementById("standort");
+        if (contactEl) {
+          contactEl.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+        }
+      });
+    }
+
+    if (defectClear) {
+      defectClear.addEventListener("click", () => updateContactPrefill(""));
+    }
+  };
+
+  /* ========================================================================
      4. EINBLICKE — 3D YOUTUBE SHORTS KARUSSELL (CLICK-TO-LOAD)
      ======================================================================== */
   const initShortsCarousel = () => {
@@ -1187,6 +2208,7 @@
      ======================================================================== */
   initHeroScrollSequence();
   initBentoTilt();
+  initScooterFinder();
   initShortsCarousel();
   initLegalModal();
   initTireCursorAndBell();

@@ -1011,6 +1011,773 @@ button:focus-visible {
 }
 
 /* ==========================================================================
+   2B. SECTION: INTERAKTIVER E-SCOOTER SCHADENS-FINDER (5 HOTSPOTS + GSAP ZOOM)
+   ========================================================================== */
+
+.section-finder {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 45%, rgba(0, 82, 180, 0.11) 0%, transparent 72%),
+    var(--bg-page);
+}
+
+.section-finder::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1100px, 92%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+
+.finder-stage {
+  position: relative;
+  width: 100%;
+  min-height: clamp(540px, 72vh, 760px);
+  border-radius: 28px;
+  background-color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 32px 84px rgba(0, 0, 0, 0.72),
+    0 0 48px rgba(0, 82, 180, 0.12);
+}
+
+.finder-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: rgba(0, 0, 0, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.finder-stage.is-zoomed .finder-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Back to Overview Button */
+.finder-back-btn {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 25;
+  height: 42px;
+  padding: 0 1.15rem;
+  border-radius: 9999px;
+  background: rgba(8, 10, 16, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  transition:
+    opacity 0.35s var(--ease-out-expo),
+    transform 0.35s var(--ease-out-expo),
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.finder-stage.is-zoomed .finder-back-btn {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.finder-back-btn:hover {
+  background: rgba(0, 82, 180, 0.35);
+  border-color: rgba(0, 82, 180, 0.85);
+}
+
+/* Scooter Viewport & GSAP Zoom Layer */
+.finder-viewport {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.finder-zoom-layer {
+  position: relative;
+  width: min(100%, 720px);
+  aspect-ratio: 1 / 1;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: auto;
+}
+
+.finder-scooter-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Glowing Royal-Blue Hotspots */
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.35s ease, transform 0.35s var(--ease-out-expo);
+}
+
+.hotspot-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: rgba(0, 82, 180, 0.34);
+  border: 1.5px solid rgba(93, 162, 255, 0.72);
+  box-shadow: 0 0 22px rgba(0, 82, 180, 0.75);
+  animation: hotspotPulse 2.4s ease-out infinite;
+}
+
+.hotspot-core {
+  position: relative;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #7BB4FF 0%, #0052B4 70%);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 14px rgba(0, 82, 180, 0.95);
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+.hotspot:hover .hotspot-core,
+.hotspot.is-active .hotspot-core {
+  transform: scale(1.22);
+}
+
+.hotspot-pill {
+  position: absolute;
+  white-space: nowrap;
+  padding: 0.42rem 0.82rem;
+  border-radius: 9999px;
+  background: rgba(12, 14, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #F4F4F5;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    opacity 0.3s ease;
+}
+
+.hotspot:hover .hotspot-pill,
+.hotspot.is-active .hotspot-pill {
+  border-color: rgba(0, 82, 180, 0.85);
+  background: rgba(0, 32, 76, 0.88);
+  color: #FFFFFF;
+}
+
+.hotspot-label-right .hotspot-pill {
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hotspot-label-left .hotspot-pill {
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hotspot-label-bottom .hotspot-pill {
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Fade out inactive hotspots while zoomed */
+.finder-stage.is-zoomed .hotspot:not(.is-active) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.finder-stage.is-zoomed .hotspot.is-active .hotspot-pill {
+  opacity: 0;
+}
+
+@keyframes hotspotPulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Glassmorphic Detail Panel (Right Side Panel on Desktop) */
+.finder-panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  width: min(490px, 47%);
+  border-radius: 22px;
+  background: rgba(10, 11, 16, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(36px);
+  pointer-events: none;
+  transition:
+    opacity 0.45s var(--ease-out-expo),
+    transform 0.55s var(--ease-out-expo);
+}
+
+.finder-stage.is-zoomed .finder-panel {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.finder-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.4rem 1.05rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.finder-panel-eyebrow {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #5DA2FF;
+  margin-bottom: 0.3rem;
+}
+
+.finder-panel-title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.finder-panel-subtitle {
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.finder-panel-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-glass);
+  background: var(--glass-bg);
+  color: #FFFFFF;
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.finder-panel-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.finder-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 82, 180, 0.55) transparent;
+}
+
+.finder-panel-footer {
+  padding: 1rem 1.25rem 1.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(6, 7, 11, 0.72);
+}
+
+/* Accordion Repair Cards */
+.repair-accordion {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.repair-accordion.is-open {
+  border-color: rgba(0, 82, 180, 0.65);
+  background: rgba(0, 82, 180, 0.075);
+}
+
+.repair-trigger {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.repair-trigger-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.repair-title {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  line-height: 1.3;
+}
+
+.repair-summary {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.repair-chevron {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: transform 0.3s var(--ease-out-expo), color 0.2s ease, background-color 0.2s ease;
+}
+
+.repair-accordion.is-open .repair-chevron {
+  transform: rotate(180deg);
+  color: #FFFFFF;
+  background: rgba(0, 82, 180, 0.45);
+}
+
+.repair-content {
+  padding: 0 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.repair-content[hidden] {
+  display: none;
+}
+
+/* Selectable Option Comparison Cards (Pros / Cons, NO PRICES) */
+.option-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.option-card {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(8, 10, 15, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.25s ease;
+}
+
+.option-card:hover {
+  border-color: rgba(93, 162, 255, 0.55);
+}
+
+.option-card.is-selected {
+  border-color: #0052B4;
+  background: rgba(0, 82, 180, 0.2);
+  box-shadow: 0 0 0 1px rgba(93, 162, 255, 0.35);
+}
+
+.option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.option-name {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.option-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: transparent;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.option-card.is-selected .option-check {
+  background-color: #0052B4;
+  border-color: #5DA2FF;
+  color: #FFFFFF;
+}
+
+.option-pros-cons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.option-pro {
+  color: #86EFAC;
+}
+
+.option-con {
+  color: #FCA5A5;
+}
+
+.option-note {
+  color: var(--text-muted);
+}
+
+/* Mini Searchable / Filterable Error-Code Lookup (Zone 1) */
+.error-lookup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border-radius: 14px;
+  background: rgba(5, 7, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.error-search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.error-search-input::placeholder {
+  color: rgba(161, 161, 170, 0.75);
+}
+
+.error-search-input:focus {
+  border-color: #0052B4;
+}
+
+.error-brand-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.error-brand-tab {
+  height: 28px;
+  padding: 0 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.error-brand-tab.is-active {
+  background: rgba(0, 82, 180, 0.35);
+  border-color: #0052B4;
+  color: #FFFFFF;
+}
+
+.error-beep-note {
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: #93C5FD;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(0, 82, 180, 0.14);
+  border: 1px solid rgba(0, 82, 180, 0.32);
+}
+
+.error-code-list {
+  max-height: 210px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-right: 0.15rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 82, 180, 0.5) transparent;
+}
+
+.error-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.48rem 0.65rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.76rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.error-code-row:hover,
+.error-code-row.is-selected {
+  border-color: rgba(0, 82, 180, 0.75);
+  background: rgba(0, 82, 180, 0.2);
+}
+
+.error-code-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  color: #7BB4FF;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.error-code-desc {
+  flex: 1;
+  color: #E4E4E7;
+  line-height: 1.35;
+}
+
+.error-code-brand {
+  font-size: 0.67rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Pre-filled Selected Defect Banner in #standort */
+.selected-defect-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 1.5rem;
+  border-radius: 16px;
+  background: rgba(0, 82, 180, 0.16);
+  border: 1px solid rgba(0, 82, 180, 0.55);
+}
+
+.selected-defect-banner[hidden] {
+  display: none;
+}
+
+.selected-defect-label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #7BB4FF;
+  margin-bottom: 0.25rem;
+}
+
+.selected-defect-text {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #FFFFFF;
+}
+
+.selected-defect-clear {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Responsive E-Scooter Schadens-Finder (Tablet & Portrait Mobile < 960px) */
+@media (max-width: 960px) {
+  .finder-stage {
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: auto;
+    border-radius: 22px;
+  }
+
+  .finder-viewport {
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+    transition: height 0.55s var(--ease-out-expo);
+  }
+
+  .finder-stage.is-zoomed .finder-viewport {
+    height: min(44vh, 330px);
+  }
+
+  .finder-zoom-layer {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .finder-back-btn {
+    top: 0.75rem;
+    left: 0.75rem;
+    height: 36px;
+    padding: 0 0.9rem;
+    font-size: 0.78rem;
+  }
+
+  .finder-panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    max-height: 0;
+    border-radius: 20px 20px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    transform: translateY(24px);
+    transition:
+      max-height 0.55s var(--ease-out-expo),
+      opacity 0.4s ease,
+      transform 0.5s var(--ease-out-expo);
+  }
+
+  .finder-stage.is-zoomed .finder-panel {
+    max-height: 560px;
+    transform: translateY(0);
+  }
+
+  .finder-panel-body {
+    max-height: 360px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hotspot {
+    width: 28px;
+    height: 28px;
+  }
+
+  .hotspot-core {
+    width: 12px;
+    height: 12px;
+  }
+
+  .hotspot-pill {
+    font-size: 0.66rem;
+    padding: 0.28rem 0.55rem;
+  }
+
+  .hotspot-label-right .hotspot-pill {
+    left: calc(100% + 6px);
+  }
+
+  .hotspot-label-left .hotspot-pill {
+    right: auto;
+    left: calc(100% + 6px);
+  }
+
+  .hotspot-label-bottom .hotspot-pill {
+    top: calc(100% + 6px);
+  }
+}
+
+/* ==========================================================================
    3. SECTION: EINBLICKE (3D YOUTUBE SHORTS KARUSSELL)
    ========================================================================== */
 
