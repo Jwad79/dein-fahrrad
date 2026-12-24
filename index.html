@@ -16,7 +16,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <!-- Top Sticky Navigation Bar -->
@@ -336,184 +336,167 @@
     </section>
 
     <!-- ====================================================================
-         2B. SECTION: INTERAKTIVER E-SCOOTER SCHADENS-FINDER (5 HOTSPOTS)
+         2B. SECTION: INTERAKTIVER SCHADENS-FINDER (FAHRRAD · E-BIKE · E-SCOOTER)
          ==================================================================== -->
     <section class="section section-finder" id="schadens-finder" aria-labelledby="finder-heading">
       <div class="container">
         <header class="section-header reveal-up">
-          <span class="section-eyebrow">E-SCOOTER SCHADENS-FINDER</span>
+          <span class="section-eyebrow">INTERAKTIVER SCHADENS-FINDER</span>
           <h2 id="finder-heading" class="section-title">Wo liegt das Problem?</h2>
           <p class="section-lead">
-            Wähle einfach den betroffenen Bereich an deinem E-Scooter aus — wir zoomen direkt heran und zeigen dir typische Ursachen, Fehlercodes und sinnvolle Reparaturoptionen.
+            Wähle dein Fahrzeug — wir zoomen direkt an den betroffenen Bereich und zeigen dir typische Ursachen, Fehlercodes und Reparaturoptionen.
           </p>
         </header>
 
-        <div class="finder-stage" id="finder-stage">
-          <!-- Back to Overview Button (visible when zoomed into a zone) -->
-          <button
-            type="button"
-            class="finder-back-btn"
-            id="finder-back-btn"
-            aria-label="Zurück zur Übersicht"
-          >
-            <span>← Zurück</span><span class="back-label-long">&nbsp;zur Übersicht</span>
+        <!-- Initial 3-Vehicle Showroom Selector -->
+        <div class="vehicle-selector" id="vehicle-selector" aria-label="Fahrzeugtyp auswählen">
+          <button type="button" class="vehicle-card" data-select-vehicle="fahrrad">
+            <div class="vehicle-card-media">
+              <img src="/images/fahrrad-finder.jpg" alt="Fahrrad Seitenprofil" loading="lazy" width="512" height="512" />
+            </div>
+            <div class="vehicle-card-info">
+              <span class="vehicle-card-badge">Alle Arten · 5 Bereiche</span>
+              <h3 class="vehicle-card-title">Fahrrad</h3>
+              <p class="vehicle-card-sub">City, Trekking, MTB, Rennrad, Gravel, Lasten- &amp; Kinderrad</p>
+            </div>
+            <span class="vehicle-card-arrow" aria-hidden="true">›</span>
           </button>
 
-          <!-- Mobile Top-Right Close Button (visible in mobile 100dvh full-screen sheet) -->
-          <button
-            type="button"
-            class="finder-mobile-close"
-            id="finder-mobile-close"
-            aria-label="Detailansicht schließen"
-          >
-            ×
+          <button type="button" class="vehicle-card" data-select-vehicle="ebike">
+            <div class="vehicle-card-media">
+              <img src="/images/ebike-finder.jpg" alt="E-Bike Seitenprofil" loading="lazy" width="512" height="512" />
+            </div>
+            <div class="vehicle-card-info">
+              <span class="vehicle-card-badge">Alle Antriebe · 6 Bereiche</span>
+              <h3 class="vehicle-card-title">E-Bike</h3>
+              <p class="vehicle-card-sub">Bosch, Shimano Steps, Brose, Yamaha, Bafang u. v. m.</p>
+            </div>
+            <span class="vehicle-card-arrow" aria-hidden="true">›</span>
           </button>
 
-          <!-- Dimmed Clickable Backdrop to Exit Zoom -->
-          <div class="finder-backdrop" id="finder-backdrop" aria-hidden="true"></div>
+          <button type="button" class="vehicle-card" data-select-vehicle="escooter">
+            <div class="vehicle-card-media">
+              <img src="/images/escooter-finder.jpg" alt="E-Scooter Seitenprofil" loading="lazy" width="512" height="512" />
+            </div>
+            <div class="vehicle-card-info">
+              <span class="vehicle-card-badge">Alle Marken · 5 Bereiche</span>
+              <h3 class="vehicle-card-title">E-Scooter</h3>
+              <p class="vehicle-card-sub">Xiaomi, Ninebot, SoFlow, ePowerFun, Navee, IO Hawk u. v. m.</p>
+            </div>
+            <span class="vehicle-card-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
 
-          <!-- Scooter Viewport & GSAP Camera Zoom Layer -->
-          <div class="finder-viewport" id="finder-viewport">
-            <div class="finder-zoom-layer" id="finder-zoom-layer">
-              <img
-                src="/images/escooter-finder.jpg"
-                alt="E-Scooter Seitenprofil — interaktiver Schadens-Finder"
-                class="finder-scooter-img"
-                width="1024"
-                height="1024"
-                loading="lazy"
-              />
+        <!-- Active Vehicle Interactive Workspace (revealed smoothly via GSAP) -->
+        <div class="finder-workspace" id="finder-workspace" hidden>
+          <!-- Compact Sticky 3-Way Switcher Bar + Back to All Vehicles -->
+          <div class="finder-toolbar">
+            <button type="button" class="finder-all-btn" id="finder-all-btn">
+              ← Alle Fahrzeuge
+            </button>
 
-              <!-- 5 Interactive Glowing Royal-Blue Hotspots -->
-              <button
-                type="button"
-                class="hotspot hotspot-label-right"
-                data-zone="cockpit"
-                style="left: 35.5%; top: 11%;"
-                aria-label="1. Cockpit und Gas/Bremse untersuchen"
-              >
-                <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">1</span></span>
-                <span class="hotspot-pill">1. Cockpit &amp; Gas/Bremse</span>
+            <div class="vehicle-switcher" role="tablist" aria-label="Fahrzeug wechseln">
+              <button type="button" class="vehicle-switch-btn" role="tab" data-switch-vehicle="fahrrad" aria-selected="false">
+                Fahrrad
               </button>
-
-              <button
-                type="button"
-                class="hotspot hotspot-label-left"
-                data-zone="folding"
-                style="left: 21.5%; top: 56%;"
-                aria-label="2. Klappgelenk und Kabel untersuchen"
-              >
-                <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">2</span></span>
-                <span class="hotspot-pill">2. Klappgelenk &amp; Kabel</span>
+              <button type="button" class="vehicle-switch-btn" role="tab" data-switch-vehicle="ebike" aria-selected="false">
+                E-Bike
               </button>
-
-              <button
-                type="button"
-                class="hotspot hotspot-label-bottom"
-                data-zone="front-wheel"
-                style="left: 20%; top: 84%;"
-                aria-label="3. Vorderrad und Bremse untersuchen"
-              >
-                <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">3</span></span>
-                <span class="hotspot-pill">3. Vorderrad &amp; Bremse</span>
-              </button>
-
-              <button
-                type="button"
-                class="hotspot hotspot-label-bottom"
-                data-zone="battery"
-                style="left: 51%; top: 79%;"
-                aria-label="4. Akku und Controller untersuchen"
-              >
-                <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">4</span></span>
-                <span class="hotspot-pill">4. Akku &amp; Controller</span>
-              </button>
-
-              <button
-                type="button"
-                class="hotspot hotspot-label-bottom"
-                data-zone="rear-motor"
-                style="left: 78%; top: 82%;"
-                aria-label="5. Motor und Hinterrad untersuchen"
-              >
-                <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">5</span></span>
-                <span class="hotspot-pill">5. Motor &amp; Hinterrad</span>
+              <button type="button" class="vehicle-switch-btn" role="tab" data-switch-vehicle="escooter" aria-selected="false">
+                E-Scooter
               </button>
             </div>
           </div>
 
-          <!-- Glassmorphic Detail Panel (Side Panel on Desktop, Bottom Sheet on Mobile) -->
-          <aside
-            class="finder-panel"
-            id="finder-panel"
-            aria-label="Schadensdetails und Reparaturoptionen"
-            aria-hidden="true"
-          >
-            <div class="finder-panel-header">
-              <div>
-                <span class="finder-panel-eyebrow" id="finder-panel-eyebrow">BEREICH</span>
-                <h3 class="finder-panel-title" id="finder-panel-title">Bereich wählen</h3>
-                <p class="finder-panel-subtitle" id="finder-panel-subtitle"></p>
+          <!-- Concise "All Models & Types" Info Banner -->
+          <div class="vehicle-info-banner" id="vehicle-info-banner" role="note">
+            <span class="vehicle-info-dot" aria-hidden="true"></span>
+            <p class="vehicle-info-text" id="vehicle-info-text"></p>
+          </div>
+
+          <div class="finder-stage" id="finder-stage">
+            <!-- Back to Overview Button (visible when zoomed into a zone) -->
+            <button
+              type="button"
+              class="finder-back-btn"
+              id="finder-back-btn"
+              aria-label="Zurück zur Übersicht"
+            >
+              <span>← Zurück</span><span class="back-label-long">&nbsp;zur Übersicht</span>
+            </button>
+
+            <!-- Mobile Top-Right Close Button (visible in mobile 100dvh full-screen sheet) -->
+            <button
+              type="button"
+              class="finder-mobile-close"
+              id="finder-mobile-close"
+              aria-label="Detailansicht schließen"
+            >
+              ×
+            </button>
+
+            <!-- Dimmed Clickable Backdrop to Exit Zoom -->
+            <div class="finder-backdrop" id="finder-backdrop" aria-hidden="true"></div>
+
+            <!-- Vehicle Viewport & GSAP Camera Zoom Layer -->
+            <div class="finder-viewport" id="finder-viewport">
+              <div class="finder-zoom-layer" id="finder-zoom-layer">
+                <img
+                  id="finder-vehicle-img"
+                  src="/images/escooter-finder.jpg"
+                  alt="Interaktiver Schadens-Finder"
+                  class="finder-scooter-img"
+                  width="1024"
+                  height="1024"
+                  loading="lazy"
+                />
+                <!-- Dynamic Glowing Royal-Blue Hotspots (5 or 6 depending on active vehicle) -->
+                <div class="finder-hotspots-layer" id="finder-hotspots-layer"></div>
               </div>
-              <button
-                type="button"
-                class="finder-panel-close"
-                id="finder-panel-close"
-                aria-label="Detailansicht schließen"
-              >
-                ×
-              </button>
             </div>
 
-            <div class="finder-panel-body" id="finder-panel-body">
-              <!-- Populated dynamically from SCOOTER_ZONES in script.js -->
-            </div>
+            <!-- Glassmorphic Detail Panel (Side Panel on Desktop, Full-Screen App Sheet on Mobile) -->
+            <aside
+              class="finder-panel"
+              id="finder-panel"
+              aria-label="Schadensdetails und Reparaturoptionen"
+              aria-hidden="true"
+            >
+              <div class="finder-panel-header">
+                <div>
+                  <span class="finder-panel-eyebrow" id="finder-panel-eyebrow">BEREICH</span>
+                  <h3 class="finder-panel-title" id="finder-panel-title">Bereich wählen</h3>
+                  <p class="finder-panel-subtitle" id="finder-panel-subtitle"></p>
+                </div>
+                <button
+                  type="button"
+                  class="finder-panel-close"
+                  id="finder-panel-close"
+                  aria-label="Detailansicht schließen"
+                >
+                  ×
+                </button>
+              </div>
 
-            <div class="finder-panel-footer">
-              <button
-                type="button"
-                class="btn btn-primary btn-full finder-cta-btn"
-                id="finder-cta-btn"
-              >
-                <span>Standort &amp; Kontakt</span>
-                <span class="btn-down-arrow" aria-hidden="true">↓</span>
-              </button>
-            </div>
-          </aside>
-        </div>
+              <div class="finder-panel-body" id="finder-panel-body">
+                <!-- Populated dynamically from BIKE_ZONES / EBIKE_ZONES / SCOOTER_ZONES -->
+              </div>
 
-        <!-- Mobile Tappable Zone List (< 768px, directly below the scooter image) -->
-        <div class="finder-mobile-zones" id="finder-mobile-zones" aria-label="E-Scooter Bereiche auswählen">
-          <button type="button" class="mobile-zone-btn" data-zone-trigger="cockpit">
-            <span class="mobile-zone-num">1</span>
-            <span class="mobile-zone-label">Cockpit &amp; Gas/Bremse</span>
-            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="mobile-zone-btn" data-zone-trigger="folding">
-            <span class="mobile-zone-num">2</span>
-            <span class="mobile-zone-label">Klappgelenk &amp; Kabel</span>
-            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="mobile-zone-btn" data-zone-trigger="front-wheel">
-            <span class="mobile-zone-num">3</span>
-            <span class="mobile-zone-label">Vorderrad &amp; Bremse</span>
-            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="mobile-zone-btn" data-zone-trigger="battery">
-            <span class="mobile-zone-num">4</span>
-            <span class="mobile-zone-label">Akku &amp; Controller</span>
-            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="mobile-zone-btn mobile-zone-btn-wide" data-zone-trigger="rear-motor">
-            <span class="mobile-zone-num">5</span>
-            <span class="mobile-zone-label">Motor &amp; Hinterrad</span>
-            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
-          </button>
+              <div class="finder-panel-footer">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-full finder-cta-btn"
+                  id="finder-cta-btn"
+                >
+                  <span>Standort &amp; Kontakt</span>
+                  <span class="btn-down-arrow" aria-hidden="true">↓</span>
+                </button>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Mobile Tappable Zone List (< 768px, populated dynamically for active vehicle) -->
+          <div class="finder-mobile-zones" id="finder-mobile-zones" aria-label="Fahrzeugbereiche auswählen"></div>
         </div>
       </div>
     </section>
@@ -725,6 +708,6 @@
   <!-- GSAP & ScrollTrigger via Official CDN (Loaded BEFORE script.js) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>

@@ -488,7 +488,7 @@
   };
 
   /* ========================================================================
-     3B. INTERAKTIVER 5-PUNKT E-SCOOTER SCHADENS-FINDER (GSAP CAMERA ZOOM)
+     3B. INTERAKTIVER 3-FAHRZEUG SCHADENS-FINDER (FAHRRAD · E-BIKE · E-SCOOTER)
      ======================================================================== */
   const SCOOTER_ERROR_CODES = [
     // Xiaomi / Ninebot
@@ -525,21 +525,754 @@
     { brand: "Universal", code: "E05–E09", desc: "Steuerung, Spannung oder Phasenfehler" },
   ];
 
+  const EBIKE_ERROR_CODES = [
+    // Bosch
+    { brand: "Bosch", code: "410–426", desc: "Display / Bedieneinheit (Tasten oder Verbindung)" },
+    { brand: "Bosch", code: "500", desc: "Interner Antriebsfehler (Drive Unit)" },
+    { brand: "Bosch", code: "503", desc: "Geschwindigkeitssensor / Speichenmagnet prüfen" },
+    { brand: "Bosch", code: "504", desc: "Manipulationserkennung aktiv (Sensor/Antrieb)" },
+    { brand: "Bosch", code: "510", desc: "Interner Sensorfehler im Motor" },
+    { brand: "Bosch", code: "530", desc: "Akku-Fehler / Kontakt oder Batterie prüfen" },
+    { brand: "Bosch", code: "540", desc: "Temperatur außerhalb des zulässigen Bereichs" },
+    { brand: "Bosch", code: "550", desc: "Unzulässige Last erkannt" },
+    { brand: "Bosch", code: "602–606", desc: "Akku-Internfehler / Akku-Temperatur" },
+    // Shimano Steps
+    { brand: "Shimano Steps", code: "E010", desc: "Systemfehler in der Antriebseinheit" },
+    { brand: "Shimano Steps", code: "E012", desc: "Drehmomentsensor-Initialisierung fehlgeschlagen" },
+    { brand: "Shimano Steps", code: "E014", desc: "Geschwindigkeitssensor falsch positioniert / defekt" },
+    { brand: "Shimano Steps", code: "E020", desc: "Kommunikationsfehler Akku ↔ Motor" },
+    { brand: "Shimano Steps", code: "W011", desc: "Warnung: Geschwindigkeitssensor liefert kein Signal" },
+    { brand: "Shimano Steps", code: "W013", desc: "Warnung: Drehmomentsensor beim Einschalten belastet (Fuß vom Pedal)" },
+    // Yamaha
+    { brand: "Yamaha", code: "Er 11–12", desc: "Drehmoment- / Trittfrequenzsensor" },
+    { brand: "Yamaha", code: "Er 13", desc: "Geschwindigkeitssensor / Magnet" },
+    { brand: "Yamaha", code: "Er 21–24", desc: "Akku- oder Kommunikationsfehler" },
+    { brand: "Yamaha", code: "Er 51", desc: "Motor- / Controller-Störung" },
+    // Brose / Bafang
+    { brand: "Brose / Bafang", code: "04–05", desc: "Sensor- oder Bedienhebel-Fehler" },
+    { brand: "Brose / Bafang", code: "07–08", desc: "Überspannung / Motor Hall-Sensor" },
+    { brand: "Brose / Bafang", code: "12", desc: "Stromsensor im Controller fehlerhaft" },
+    { brand: "Brose / Bafang", code: "21", desc: "Geschwindigkeitssensor ohne Signal" },
+    { brand: "Brose / Bafang", code: "30", desc: "Kommunikationsfehler Display ↔ Motor" },
+  ];
+
+  const BIKE_ZONES = {
+    "bike-cockpit": {
+      id: "bike-cockpit",
+      index: 1,
+      number: "BEREICH 01",
+      label: "1. Cockpit, Lenker & Steuersatz",
+      shortLabel: "Cockpit, Lenker & Steuersatz",
+      subtitle: "Lenker, Vorbau, Steuersatzlager, Brems-/Schalthebel & Griffe.",
+      x: 66,
+      y: 26,
+      scale: 2.5,
+      pillPos: "top",
+      items: [
+        {
+          id: "bike-stem",
+          title: "Lenker / Vorbau locker oder schief",
+          summary: "Verdrehter Lenker, Knarzen im Vorbau oder unsicheres Lenkgefühl.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Ausrichten & mit Drehmoment sichern", pro: "Schnell wieder exakt gerade & sicher verschraubt", con: "Nur sinnvoll bei unbeschädigtem Vorbau", price: null, videoUrl: null },
+            { name: "Neuer Vorbau / Lenker", pro: "Bessere Sitzposition & volle Stabilität nach Sturz", con: "Austausch & Neujustierung der Armaturen nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-headset",
+          title: "Steuersatz knackt / hat Spiel",
+          summary: "Spürbares Klackern beim Ziehen der Vorderbremse oder schwergängige Lenkung.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Reinigen, fetten & einstellen", pro: "Kein Neuteil nötig, wenn Lagerschalen noch sauber laufen", con: "Hilft nicht bei rostigen oder eingelaufenen Lagern", price: null, videoUrl: null },
+            { name: "Neues Steuersatzlager", pro: "Seidenweiche, spielfreie Lenkung für viele Jahre", con: "Gabel-Ausbau & Einpressen erforderlich", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-levers",
+          title: "Brems-/Schalthebel defekt oder Zug gerissen",
+          summary: "Leerer Hebelweg, gerissener Zug oder schwergängiges Schalten.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Innenzug & Hülle erneuern", pro: "Leichtgängiges Schalten & Bremsen wie neu", con: "Behebt keine gebrochene Hebelmechanik", price: null, videoUrl: null },
+            { name: "Hebel komplett tauschen", pro: "Wieder präziser Druckpunkt & sichere Rasterung", con: "Kompletter Austausch am Lenker", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-grips",
+          title: "Griffe abgegriffen / Klingel defekt",
+          summary: "Klebrige, verdrehte Lenkergriffe oder defekte Fahrradklingel.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Standard-Ersatz", pro: "Unkompliziert, funktional & schnell montiert", con: "Einfachere Polsterung auf langen Touren", price: null, videoUrl: null },
+            { name: "Ergonomische Schraubgriffe", pro: "Entlastet Handgelenke & verdreht sich garantiert nicht", con: "Etwas breitere Auflagefläche am Lenker", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "bike-front": {
+      id: "bike-front",
+      index: 2,
+      number: "BEREICH 02",
+      label: "2. Vorderrad, Gabel & Bremse",
+      shortLabel: "Vorderrad, Gabel & Bremse",
+      subtitle: "Vorderreifen, Laufrad, Vorderradbremse, Federgabel & Nabendynamo.",
+      x: 78,
+      y: 58,
+      scale: 2.4,
+      pillPos: "bottom",
+      items: [
+        {
+          id: "bike-front-tire",
+          title: "Reifen platt / abgefahren",
+          summary: "Schleichender Luftverlust, Glasstich oder sprödes Profil vorn.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Standard-Schlauch & Reifen", pro: "Günstig, leicht & angenehmes Abrollverhalten", con: "Anfälliger für Scherben und Durchstiche", price: null, videoUrl: null },
+            { name: "Pannenschutz-Reifen (z. B. Marathon Plus)", pro: "Extrem pannensicher — ideal für den Stadtalltag", con: "Etwas schwerer als Standardreifen", price: null, videoUrl: null },
+            { name: "Tubeless-Umbau", pro: "Top Komfort, niedriger Luftdruck & Selbstabdichtung", con: "Erfordert tubeless-fähige Felgen & Dichtmilch-Pflege", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-front-truing",
+          title: "Achter / Speiche gebrochen",
+          summary: "Unrunder Lauf, schleifendes Rad oder gerissene Speiche.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Laufrad zentrieren & Speiche ersetzen", pro: "Original-Laufrad läuft wieder exakt rund", con: "Bei stark verbogener Felge nicht mehr möglich", price: null, videoUrl: null },
+            { name: "Neues Laufrad", pro: "Dauerhaft stabil bei starkem Felgenschaden", con: "Kompletttausch inkl. Reifen- & Scheibenumbau", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-front-brake",
+          title: "Vorderradbremse quietscht / schleift / greift nicht",
+          summary: "Schwache Bremsleistung, Schleifen an der Scheibe oder weicher Hebel.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Einstellen & reinigen", pro: "Beseitigt Schleifen & stellt Druckpunkt wieder her", con: "Nur ausreichend bei guten Bremsbelägen", price: null, videoUrl: null },
+            { name: "Neue Beläge / Hydraulik entlüften", pro: "Satter Druckpunkt & volle Verzögerung", con: "Kurze Einbremsphase der neuen Beläge", price: null, videoUrl: null },
+            { name: "Neue Bremsscheibe", pro: "Kein Rubbeln oder Schleifen bei verzogener Scheibe", con: "Scheiben- & Belagwechsel sinnvoll kombiniert", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-fork",
+          title: "Federgabel blockiert / federt schlecht",
+          summary: "Steife Federung, Ölverlust oder Spiel in den Standrohren.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Gabel-Service & Schmierung", pro: "Deutlich sensibleres Ansprechverhalten & längere Lebensdauer", con: "Hilft nicht bei gebrochenen oder stark verrosteten Standrohren", price: null, videoUrl: null },
+            { name: "Austausch", pro: "Wieder volle Dämpfung & Spurtreue", con: "Neue Gabel passend zu Schaft & Achse nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-dynamo",
+          title: "Nabendynamo / Frontlicht defekt",
+          summary: "Frontscheinwerfer flackert oder bleibt im Dunkeln komplett aus.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Kabel / Kontakte instand setzen", pro: "Schnelle Lösung bei oxidiertem Stecker oder Kabelbruch", con: "Erhöht nicht die Lichtleistung alter Lampen", price: null, videoUrl: null },
+            { name: "Neue StVZO-LED-Lampe", pro: "Helle, sichere Ausleuchtung mit Standlichtfunktion", con: "Neumontage am Gabelkopf erforderlich", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "bike-frame": {
+      id: "bike-frame",
+      index: 3,
+      number: "BEREICH 03",
+      label: "3. Rahmen, Tretlager & Sattel",
+      shortLabel: "Rahmen, Tretlager & Sattel",
+      subtitle: "Innenlager, Kurbel, Pedale, Sattelstütze, Anbauteile & Inspektion.",
+      x: 44,
+      y: 61,
+      scale: 2.4,
+      pillPos: "top",
+      items: [
+        {
+          id: "bike-bb",
+          title: "Tretlager knackt oder hat Spiel",
+          summary: "Rhythmisches Knacken beim kräftigen Treten oder seitliches Kurbelspiel.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Lager prüfen & nachziehen", pro: "Schnelle Hilfe, wenn nur die Lagerschale gelockert war", con: "Bei verschlissenen Kugeln kommt das Knacken zurück", price: null, videoUrl: null },
+            { name: "Neues Innenlager verbauen", pro: "Wieder lautloser, spielfreier Rundlauf unter Last", con: "Kurbel- & Innenlager-Ausbau erforderlich", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-crank",
+          title: "Kurbel locker / Pedalgewinde defekt",
+          summary: "Pedal löst sich, Gewinde überdreht oder Kurbelarm ausgeschlagen.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Gewinde nachschneiden / Helicoil", pro: "Rettet hochwertige Kurbelarme dauerhaft", con: "Nicht möglich bei gerissenem Kurbelauge", price: null, videoUrl: null },
+            { name: "Neue Kurbel / Pedale", pro: "100 % fester Sitz & sicherer Tritt", con: "Kompletttausch der Einheit nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-saddle",
+          title: "Sattel unbequem / Stütze klemmt",
+          summary: "Sitzbeschwerden, wackelnder Sattel oder festkorrodierte Sattelstütze.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Sattelstütze lösen & schmieren", pro: "Höhe wieder leicht verstellbar & vor Festrosten geschützt", con: "Ändert nicht die Sattelform", price: null, videoUrl: null },
+            { name: "Ergonomischer Sattel", pro: "Spürbar entspannteres Fahren auch auf längeren Strecken", con: "Kurze Eingewöhnung an neue Sitzposition", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-accessories",
+          title: "Ständer, Schutzblech oder Gepäckträger defekt",
+          summary: "Klappernde Schutzbleche, krummer Ständer oder lockerer Gepäckträger.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Befestigen", pro: "Kein Klappern mehr mit neuen Schrauben & Sicherung", con: "Nur sinnvoll bei intakten Streben/Haltern", price: null, videoUrl: null },
+            { name: "Neues Teil", pro: "Stabile Montage & sicherer Halt für Taschen/Alltag", con: "Passendes Ersatzteil wird montiert", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-inspection",
+          title: "Komplett-Inspektion / Sicherheitscheck",
+          summary: "Gründliche Werkstatt-Prüfung aller sicherheitsrelevanten Baugruppen.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Basis-Check", pro: "Bremsen, Schaltung, Licht & Schrauben schnell geprüft", con: "Ohne tiefe Lager- oder Laufradüberholung", price: null, videoUrl: null },
+            { name: "Große Werkstatt-Inspektion", pro: "Rundum-sorglos-Check inkl. Zentrieren, Verschleißmessung & Pflege", con: "Etwas längere Werkstattzeit einplanen", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "bike-drivetrain": {
+      id: "bike-drivetrain",
+      index: 4,
+      number: "BEREICH 04",
+      label: "4. Antrieb, Kette & Schaltung",
+      shortLabel: "Antrieb, Kette & Schaltung",
+      subtitle: "Kette, Kassette, Kettenschaltung, Nabenschaltung & Riemenantrieb.",
+      x: 23,
+      y: 62,
+      scale: 2.6,
+      pillPos: "bottom",
+      items: [
+        {
+          id: "bike-chain",
+          title: "Kette springt, rasselt oder gerissen",
+          summary: "Durchrutschen unter Last, Rost oder abgerissenes Kettenglied.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Nur neue Kette", pro: "Ideal, wenn Ritzel und Kettenblatt noch nicht eingelaufen sind", con: "Springt weiter, falls die Kassette bereits stark verschlissen ist", price: null, videoUrl: null },
+            { name: "Kompletter Antriebssatz (Kette + Kassette + Kettenblatt)", pro: "Perfektes Schaltverhalten & maximale Lebensdauer", con: "Umfassenderer Teiletausch", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-derailleur",
+          title: "Kettenschaltung schaltet unsauber",
+          summary: "Gänge springen von selbst, klackern oder lassen sich nicht einlegen.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Schaltung & Schaltauge justieren", pro: "Präzise Gangwechsel ohne Teiletausch", con: "Hilft nicht bei verschlissenem Zug oder verbogenem Schaltwerk", price: null, videoUrl: null },
+            { name: "Neuer Schaltzug / neues Schaltwerk", pro: "Wieder knackige, exakte Schaltvorgänge in jedem Gang", con: "Austausch & Neueinstellung nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-hubgear",
+          title: "Nabenschaltung (z. B. Nexus / Alfine) schaltet ungenau",
+          summary: "Ruckeln, fehlende Gänge oder schwergängiger Drehgriff.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Feinjustierung & Zugtausch", pro: "Behebt die meisten Schaltprobleme schnell & zuverlässig", con: "Ersetzt keine innere Getriebepflege bei hohen Laufleistungen", price: null, videoUrl: null },
+            { name: "Naben-Wartung", pro: "Ölbad-/Fettservice schützt das Getriebe langfristig", con: "Ausbau der Getriebenabe erforderlich", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-belt",
+          title: "Riemenantrieb quietscht oder gerissen",
+          summary: "Geräusche bei Nässe, zu lockere Spannung oder defekter Zahnriemen.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Riemenspannung einstellen", pro: "Sofort leiser Lauf & sauberer Kraftschluss", con: "Nur bei unbeschädigtem Riemen", price: null, videoUrl: null },
+            { name: "Neuen Riemen verbauen", pro: "Wieder wartungsarm, sauber & flüsterleise unterwegs", con: "Exakte Riemenlänge & Flucht-Justage nötig", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "bike-rear": {
+      id: "bike-rear",
+      index: 5,
+      number: "BEREICH 05",
+      label: "5. Hinterrad, Reifen & Bremse",
+      shortLabel: "Hinterrad, Reifen & Bremse",
+      subtitle: "Hinterreifen, Speichen, Hinterrad-/Rücktrittbremse, Freilauf & Rücklicht.",
+      x: 21,
+      y: 45,
+      scale: 2.4,
+      pillPos: "top",
+      items: [
+        {
+          id: "bike-rear-tire",
+          title: "Reifen platt / abgefahren",
+          summary: "Platter Hinterreifen oder abgefahrenes Profil am Antriebsrad.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Standard-Schlauch & Reifen", pro: "Bewährt, leicht & angenehm zu fahren", con: "Geringerer Schutz gegen scharfe Steine & Glas", price: null, videoUrl: null },
+            { name: "Pannenschutz-Reifen", pro: "Sehr hoher Durchstichschutz auf dem stärker belasteten Hinterrad", con: "Minimal höheres Gewicht", price: null, videoUrl: null },
+            { name: "Tubeless-Umbau", pro: "Selbstabdichtend bei kleinen Stichen & top Traktion", con: "Setzt tubeless-geeignete Felge voraus", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-rear-truing",
+          title: "Achter / Speichenbruch",
+          summary: "Hinterrad eiert, schlägt am Rahmen an oder Speiche ist gebrochen.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Zentrieren & Speiche ersetzen", pro: "Erhält das bestehende Hinterrad inkl. Nabe", con: "Bei Rissen im Felgenboden nicht sinnvoll", price: null, videoUrl: null },
+            { name: "Neues Hinterrad", pro: "Wieder stabil & dauerhaft rundlaufend", con: "Umbau von Kassette, Bremsscheibe & Reifen", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-rear-brake",
+          title: "Hinterradbremse / Rücktrittbremse schwach",
+          summary: "Langer Bremsweg, Quietschen oder nachlassender Rücktritt.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Einstellen / Entlüften", pro: "Knackiger Druckpunkt & gleichmäßige Bremswirkung", con: "Reicht nicht bei abgefahrenen Belägen", price: null, videoUrl: null },
+            { name: "Neue Beläge & Scheibe", pro: "Sichere Bremskraft bei jedem Wetter", con: "Kurze Einbremszeit nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-freehub",
+          title: "Radlager / Freilauf macht Geräusche oder rutscht durch",
+          summary: "Tretbewegung geht ins Leere, Mahlen oder Spiel in der Hinterradnabe.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Freilauf / Lager warten", pro: "Reinigen & neu schmieren rettet oft verharzte Sperrklinken", con: "Hilft nicht bei eingelaufenen Lagerbahnen", price: null, videoUrl: null },
+            { name: "Ersetzen", pro: "Sofort wieder direkter Kraftschluss & ruhiger Lauf", con: "Passender Freilaufkörper bzw. Lager erforderlich", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "bike-rear-light",
+          title: "Rücklicht defekt",
+          summary: "Kein Rücklicht bei Dunkelheit oder abgebrochenes Gehäuse.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Kabel / Kontakt prüfen", pro: "Oft reicht ein sauber erneuerter Steckkontakt", con: "Keine Lösung bei defekter LED-Platine", price: null, videoUrl: null },
+            { name: "Neues LED-Rücklicht", pro: "Klare Sichtbarkeit & StVZO-Zulassung", con: "Neuanschluss an Gepäckträger/Schutzblech", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+  };
+
+  const EBIKE_ZONES = {
+    "ebike-cockpit": {
+      id: "ebike-cockpit",
+      index: 1,
+      number: "BEREICH 01",
+      label: "1. Cockpit, Display & Fehlercodes",
+      shortLabel: "Cockpit, Display & Fehlercodes",
+      subtitle: "E-Bike-Fehlercodes, Display, Bedieneinheit, Bremshebel & Licht.",
+      x: 67,
+      y: 17,
+      scale: 2.6,
+      pillPos: "top",
+      items: [
+        {
+          id: "ebike-error-code",
+          title: "Display zeigt Fehlercode",
+          summary: "Fehlercodes direkt nachschlagen — Bosch, Shimano Steps, Yamaha, Brose & Bafang.",
+          hasErrorLookup: "ebike",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Systemdiagnose & Fehlerauslesung in der Werkstatt", pro: "Exakte Fehleranalyse per Diagnose-Interface ohne Rätselraten", con: "Je nach Diagnose folgt gezielte Reparatur oder Ersatzteil", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-display",
+          title: "Display geht nicht an / gebrochen",
+          summary: "Dunkler Bildschirm, Kontaktproblem in der Halterung oder Sturzschaden.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Kontakte & Halterung prüfen", pro: "Behebt häufige Kontakt- und Feuchtigkeitsprobleme sofort", con: "Hilft nicht bei defektem Display-Panel", price: null, videoUrl: null },
+            { name: "Neues Display verbauen", pro: "Wieder gestochen scharfe Anzeige & volle Systembedienung", con: "Systemkompatibles Original-Display nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-remote",
+          title: "Bedieneinheit (Remote) defekt",
+          summary: "Unterstützungsstufen lassen sich nicht mehr schalten oder Taste klemmt.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Kabel prüfen", pro: "Findet geknickte oder gelöste Stecker schnell", con: "Bei Wasserschaden in der Remote nicht ausreichend", price: null, videoUrl: null },
+            { name: "Neue Bedieneinheit", pro: "Zuverlässiges Schalten aller Modi & Schiebehilfe", con: "Austausch & saubere Kabelverlegung", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-cockpit-light",
+          title: "Bremshebel / Frontlicht über Akku defekt",
+          summary: "Frontlicht schaltet nicht über das System ein oder Bremshebel beschädigt.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Einstellen / Kabel prüfen", pro: "Prüft Lichtausgang, Leitung & Hebelmechanik gezielt", con: "Ersetzt keine defekte LED oder gebrochenen Hebel", price: null, videoUrl: null },
+            { name: "Austausch", pro: "Sichere StVZO-Beleuchtung & präzises Bremsgefühl", con: "Passende E-Bike-Spannung & Freischaltung beachten", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "ebike-front": {
+      id: "ebike-front",
+      index: 2,
+      number: "BEREICH 02",
+      label: "2. Vorderrad, Gabel & Bremse",
+      shortLabel: "Vorderrad, Gabel & Bremse",
+      subtitle: "E-Bike-Reifen, hydraulische Bremse, Laufrad, Federgabel & Frontmotor.",
+      x: 79,
+      y: 55,
+      scale: 2.4,
+      pillPos: "bottom",
+      items: [
+        {
+          id: "ebike-front-tire",
+          title: "Reifen platt / abgefahren",
+          summary: "Luftverlust oder verschlissenes Profil am höheren E-Bike-Gewicht.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Standard-E-Bike-Reifen", pro: "Angenehmer Rollwiderstand & solider Grip", con: "Geringerer Pannenschutz bei viel Stadtverkehr", price: null, videoUrl: null },
+            { name: "Verstärkter E-Bike-Pannenschutzreifen (ECE-R75)", pro: "Extrem robust, zugelassen für höhere E-Bike-Belastung & sehr pannensicher", con: "Etwas schwerer als Standardreifen", price: null, videoUrl: null },
+            { name: "Tubeless", pro: "Hoher Fahrkomfort & automatische Abdichtung kleiner Stiche", con: "Erfordert tubeless-fähige Felgen & Dichtmilch", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-front-brake",
+          title: "Hydraulische Scheibenbremse schwach / schleift",
+          summary: "Schwammiger Hebel, Quietschen oder nachlassende Bremskraft bergab.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Entlüften & neue Beläge", pro: "Wieder knallharter Druckpunkt & hohe Standfestigkeit", con: "Verzogene Bremsscheiben bleiben davon unberührt", price: null, videoUrl: null },
+            { name: "Neue Bremsscheibe + Sattel", pro: "Maximale Sicherheit für schwerere E-Bikes", con: "Umfassender Bremsen-Austausch", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-front-wheel",
+          title: "Achter / Speichenbruch",
+          summary: "Gerissene Speiche oder Seitenschlag durch hohes Systemgewicht.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Verstärkte E-Bike-Speichen & Zentrieren", pro: "Deutlich belastbarer & erhält das bestehende Laufrad", con: "Nicht mehr möglich bei verzogener Felge", price: null, videoUrl: null },
+            { name: "Neues Laufrad", pro: "Volle Traglast & perfekter Rundlauf", con: "Kompletttausch inkl. Scheiben- & Reifenumbau", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-fork",
+          title: "Federgabel Service",
+          summary: "Gabel spricht ruckelig an, klappert oder verliert Dämpfung.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Reinigen, schmieren & Spiel prüfen", pro: "Spürbar sanfteres Einfedern & schützt Dichtungen", con: "Bei starkem Verschleiß ggf. Gabeltausch nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-front-motor",
+          title: "Frontmotor-Diagnose (für E-Bikes mit Frontantrieb)",
+          summary: "Aussetzer, Geräusche oder fehlender Schub bei Frontnabenmotoren.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Stecker-, Kabel- & Sensorprüfung", pro: "Findet Kontaktfehler an der Gabel ohne Motortausch", con: "Bei internem Wicklungs- oder Lagerschaden folgt Reparatur/Tausch", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "ebike-battery": {
+      id: "ebike-battery",
+      index: 3,
+      number: "BEREICH 03",
+      label: "3. Akku, Ladebuchse & Elektrik",
+      shortLabel: "Akku, Ladebuchse & Elektrik",
+      subtitle: "Ladebuchse, Akkukapazität, Halterung, Schloss & Rahmenverkabelung.",
+      x: 55,
+      y: 41,
+      scale: 2.5,
+      pillPos: "top",
+      items: [
+        {
+          id: "ebike-charging",
+          title: "Akku lädt nicht / Ladebuchse defekt",
+          summary: "Ladevorgang startet nicht, LED blinkt fehlerhaft oder Buchse hat Wackelkontakt.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Ladebuchse & Ladegerät prüfen / tauschen", pro: "Behebt typische Kontakt- und Netzteilprobleme zuverlässig", con: "Bei tiefentladenem Akku zusätzliche Batteriediagnose nötig", price: null, videoUrl: null },
+            { name: "Akku-Diagnose", pro: "Zeigt Zellstatus, Ladezyklen & BMS-Zustand präzise an", con: "Reine Diagnose vor möglicher Akku-Reparatur", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-range",
+          title: "Reichweite stark gesunken / schaltet unter Last ab",
+          summary: "Akku bricht am Berg ein oder hält deutlich weniger Kilometer durch.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Kapazitätstest & Diagnose", pro: "Gewissheit über den echten Restzustand deines Akkus", con: "Kann gealterte Zellen nicht wiederherstellen", price: null, videoUrl: null },
+            { name: "Zellentausch / Neuer Ersatzakku", pro: "Wieder volle Reichweite & zuverlässige Leistung am Berg", con: "Komplette Akku-Erneuerung erforderlich", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-mount",
+          title: "Akkuhalterung wackelt / Schloss klemmt",
+          summary: "Akku klappert im Rahmen, verliert kurz Kontakt oder Schlüssel hakt.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Kontakte reinigen & Schloss einstellen", pro: "Wieder fester Sitz & saubere Stromübertragung", con: "Hilft nicht bei gebrochenem Halterungsgehäuse", price: null, videoUrl: null },
+            { name: "Halterung tauschen", pro: "100 % spielfreie Arretierung im Rahmen", con: "Rahmen-Demontage & Neuverkabelung nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-wiring",
+          title: "Kabelbruch / Wasserschaden im Rahmen",
+          summary: "Sporadische Abschaltungen, Kommunikationsfehler oder Feuchtigkeit im Unterrohr.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Leitungen instand setzen", pro: "Gezielte Reparatur einzelner beschädigter Adern", con: "Nicht sinnvoll bei mehrfach korrodierten Steckern", price: null, videoUrl: null },
+            { name: "Kabelbaum tauschen", pro: "Komplett saubere, abgedichtete Neuverkabelung", con: "Aufwendigere Verlegung durch den Rahmen", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "ebike-motor": {
+      id: "ebike-motor",
+      index: 4,
+      number: "BEREICH 04",
+      label: "4. Mittelmotor & Sensoren",
+      shortLabel: "Mittelmotor & Sensoren",
+      subtitle: "Bosch, Shimano Steps, Brose, Yamaha, Bafang — Diagnose, Lager & Updates.",
+      x: 46,
+      y: 59,
+      scale: 2.6,
+      pillPos: "bottom",
+      items: [
+        {
+          id: "ebike-no-assist",
+          title: "Motor unterstützt nicht oder setzt aus",
+          summary: "Keine Motorhilfe beim Treten oder kurze Aussetzer während der Fahrt.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Sensor-, Kabel- & Fehlerdiagnose", pro: "Findet häufige Ursachen (Magnet, Stecker, Sensor) ohne Motortausch", con: "Bei internem Defekt folgt Instandsetzung", price: null, videoUrl: null },
+            { name: "Motor-Instandsetzung / Austausch", pro: "Stellt die volle Antriebskraft wieder her", con: "Motor-Ausbau & Systemanpassung nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-motor-noise",
+          title: "Motor macht Geräusche (Mahlen, Knacken, Lagerschaden)",
+          summary: "Raues Laufgefühl, Knacken unter Last oder deutliches Mahlgeräusch.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Lager- & Getriebeservice", pro: "Rettet den Originalmotor & stoppt fortschreitenden Verschleiß", con: "Nur möglich, solange Gehäuse & Elektronik intakt sind", price: null, videoUrl: null },
+            { name: "Motortausch", pro: "Komplett neue Antriebseinheit mit ruhigem Lauf", con: "Vollständiger Austausch der Drive Unit", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-speed-sensor",
+          title: "Geschwindigkeitssensor / Magnet fehlerhaft",
+          summary: "Tacho zeigt 0 km/h, Unterstützung bricht ab (z. B. Bosch 503 / Shimano E014).",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Magnet ausrichten", pro: "Oft in wenigen Minuten wieder exakt im Messbereich", con: "Hilft nicht bei gebrochenem Sensorkabel", price: null, videoUrl: null },
+            { name: "Neuen Sensor verbauen", pro: "Stabiles Geschwindigkeitssignal ohne Aussetzer", con: "Sensor-Verlegung bis zum Motor erforderlich", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-cranks",
+          title: "Kurbel / Pedale locker oder knacken",
+          summary: "Spürbares Spiel an den Kurbelarmen oder Knackgeräusche beim Antritt.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Nachziehen", pro: "Sofort wieder fest, wenn Verzahnung unbeschädigt ist", con: "Nicht dauerhaft bei ausgeschlagener Kurbelaufnahme", price: null, videoUrl: null },
+            { name: "Kurbelarm / Pedale ersetzen", pro: "100 % spielfreie Kraftübertragung auf die Motorachse", con: "Neuteil passend zur Motoraufnahme nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-software",
+          title: "Software-Update & Systemdiagnose",
+          summary: "Fehlerspeicher auslesen, Service-Intervall zurücksetzen & aktuelle Firmware.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Auslesen & aktuelles Update aufspielen", pro: "Optimiert Motorsteuerung, Akkumanagement & Fehlerbehebung", con: "Systemabhängige Kompatibilität wird vor Ort geprüft", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "ebike-drivetrain": {
+      id: "ebike-drivetrain",
+      index: 5,
+      number: "BEREICH 05",
+      label: "5. Antrieb, Kette & Schaltung",
+      shortLabel: "Antrieb, Kette & Schaltung",
+      subtitle: "Verstärkte E-Bike-Kette, Kassette, Schaltung unter Motorlast & Riemen.",
+      x: 23,
+      y: 61,
+      scale: 2.6,
+      pillPos: "bottom",
+      items: [
+        {
+          id: "ebike-chain",
+          title: "Kette gelängt, springt oder gerissen",
+          summary: "Durchrutschen beim Anfahren mit Motorunterstützung oder Kettenriss.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Verstärkte E-Bike-Kette", pro: "Speziell für hohes Drehmoment — schützt Ritzel bei rechtzeitigem Tausch", con: "Springt weiter, wenn Kassette bereits stark eingelaufen ist", price: null, videoUrl: null },
+            { name: "Kompletter E-Bike-Antriebssatz (Kette + Kassette + Kettenblatt)", pro: "Perfekter Kraftschluss & lange Laufleistung unter Motorlast", con: "Umfassenderer Teilewechsel", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-shifting",
+          title: "Schaltung schaltet unter Motorlast unsauber",
+          summary: "Krachen beim Gangwechsel, ungenaue Rasterung oder schwergängige Schaltung.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Kettenschaltung, Nabenschaltung oder elektronische Schaltung justieren", pro: "Präzise Abstimmung für ruhige Gangwechsel", con: "Behebt keinen starken mechanischen Verschleiß", price: null, videoUrl: null },
+            { name: "Verschleißteile tauschen", pro: "Wieder sauberes, direktes Schalten in allen Gängen", con: "Ersatz von Zug, Schaltwerk oder Ritzeln nötig", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-belt",
+          title: "Riemenantrieb quietscht oder gerissen",
+          summary: "Geräusche unter Last, Überspringen oder gerissener Zahnriemen.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Spannung einstellen", pro: "Beseitigt Quietschen & stellt perfekten Lauf her", con: "Nur bei intaktem Riemen", price: null, videoUrl: null },
+            { name: "Neuer Riemen", pro: "Wieder sauber, leise & hochbelastbar für E-Bike-Drehmoment", con: "Exakte Ausrichtung & Riemenspannung nötig", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+    "ebike-rear": {
+      id: "ebike-rear",
+      index: 6,
+      number: "BEREICH 06",
+      label: "6. Hinterrad, Bremse & Zubehör",
+      shortLabel: "Hinterrad, Bremse & Zubehör",
+      subtitle: "Hinterreifen inkl. Ausbau, Speichen, Bremse, Heckmotor & Anbauteile.",
+      x: 19,
+      y: 43,
+      scale: 2.4,
+      pillPos: "top",
+      items: [
+        {
+          id: "ebike-rear-tire",
+          title: "Reifen platt / abgefahren (inkl. Rad-/Motorausbau)",
+          summary: "Fachgerechter Hinterreifen-Wechsel auch bei Getriebenabe oder Heckmotor.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Standard", pro: "Gutes Abrollverhalten & bewährter Alltagskomfort", con: "Weniger Pannenschutz bei hohem E-Bike-Heckgewicht", price: null, videoUrl: null },
+            { name: "E-Bike-Pannenschutz (ECE-R75)", pro: "Maximale Pannensicherheit & verstärkte Karkasse", con: "Etwas höheres Gewicht", price: null, videoUrl: null },
+            { name: "Tubeless", pro: "Top Komfort & Selbstabdichtung bei Durchstichen", con: "Erfordert tubeless-taugliche Felge", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-rear-wheel",
+          title: "Speichenbruch / Achter",
+          summary: "Gebrochene Speichen oder Seitenschlag am stark belasteten Hinterrad.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Verstärkte Speichen & Zentrieren", pro: "Erhöht die Haltbarkeit & erhält Nabe/Motor", con: "Nicht sinnvoll bei gerissener Felge", price: null, videoUrl: null },
+            { name: "Neues Hinterrad", pro: "Hohe Tragfähigkeit & exakt zentrierter Lauf", con: "Kompletttausch inkl. Kassette & Bremsscheibe", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-rear-brake",
+          title: "Hinterradbremse schwach / quietscht",
+          summary: "Nachlassende Verzögerung, verglaste Beläge oder Luft im System.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Entlüften & Beläge", pro: "Sofort wieder stabiler Druckpunkt & leises Bremsen", con: "Verzogene Scheiben müssen separat getauscht werden", price: null, videoUrl: null },
+            { name: "Scheibe & Sattel", pro: "Volle E-Bike-Bremsleistung auch bei Nässe & Beladung", con: "Umfassender Tausch hinten", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-rear-motor",
+          title: "Heckmotor-Diagnose (für E-Bikes mit Heckantrieb)",
+          summary: "Stottern, Ausfall oder Geräusche bei E-Bikes mit Hinterrad-Nabenmotor.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Kabel-, Hall-Sensor- & Antriebsdiagnose", pro: "Präzise Fehlereingrenzung zwischen Motor, Kabel & Controller", con: "Je nach Befund folgt Reparatur oder Austausch", price: null, videoUrl: null },
+          ],
+        },
+        {
+          id: "ebike-rear-parts",
+          title: "Rücklicht, Schutzblech, Gepäckträger oder Rahmenschloss defekt",
+          summary: "Ausgefallenes System-Rücklicht, klappernde Teile oder hakendes Schloss.",
+          price: null,
+          videoUrl: null,
+          options: [
+            { name: "Prüfen, befestigen oder fachgerecht ersetzen", pro: "Wieder sicher, klapperfrei & StVZO-konform im Alltag", con: "Je nach Bauteil wird das passende Ersatzteil verbaut", price: null, videoUrl: null },
+          ],
+        },
+      ],
+    },
+  };
+
   const SCOOTER_ZONES = {
     cockpit: {
       id: "cockpit",
+      index: 1,
       number: "BEREICH 01",
       label: "1. Cockpit & Gas/Bremse",
+      shortLabel: "Cockpit & Gas/Bremse",
       subtitle: "Dashboard, Fehlercodes, Gashebel, Bremshebel & Beleuchtung.",
       x: 35.5,
       y: 11,
       scale: 2.5,
+      pillPos: "right",
       items: [
         {
           id: "error-code",
           title: "Display zeigt Fehlercode",
           summary: "Fehlercodes direkt nachschlagen — inkl. Xiaomi, Ninebot, SoFlow, Navee & ePowerFun.",
-          hasErrorLookup: true,
+          hasErrorLookup: "escooter",
           price: null,
           options: [
             {
@@ -634,12 +1367,15 @@
     },
     folding: {
       id: "folding",
+      index: 2,
       number: "BEREICH 02",
       label: "2. Klappgelenk & Kabel",
+      shortLabel: "Klappgelenk & Kabel",
       subtitle: "Lenkstange, Faltmechanismus, Hauptkabelbaum & Lenkkopflager.",
       x: 21.5,
       y: 56,
       scale: 2.4,
+      pillPos: "left",
       items: [
         {
           id: "stem-play",
@@ -725,12 +1461,15 @@
     },
     "front-wheel": {
       id: "front-wheel",
+      index: 3,
       number: "BEREICH 03",
       label: "3. Vorderrad & Bremse",
+      shortLabel: "Vorderrad & Bremse",
       subtitle: "Vorderreifen, Scheibenbremse, Radlager & Vordergabel.",
       x: 20,
       y: 84,
       scale: 2.5,
+      pillPos: "bottom",
       items: [
         {
           id: "front-tire",
@@ -828,12 +1567,15 @@
     },
     battery: {
       id: "battery",
+      index: 4,
       number: "BEREICH 04",
       label: "4. Akku & Controller",
+      shortLabel: "Akku & Controller",
       subtitle: "Batteriefach, BMS, Ladebuchse, Steuergerät & Seitenständer.",
       x: 51,
       y: 79,
       scale: 2.3,
+      pillPos: "bottom",
       items: [
         {
           id: "no-power",
@@ -959,12 +1701,15 @@
     },
     "rear-motor": {
       id: "rear-motor",
+      index: 5,
       number: "BEREICH 05",
       label: "5. Motor & Hinterrad",
+      shortLabel: "Motor & Hinterrad",
       subtitle: "Nabenmotor, Hinterreifen, Bremse, Federung & Rücklicht.",
       x: 78,
       y: 82,
       scale: 2.5,
+      pillPos: "bottom",
       items: [
         {
           id: "rear-tire",
@@ -1122,7 +1867,44 @@
     },
   };
 
+  const VEHICLE_CONFIGS = {
+    fahrrad: {
+      id: "fahrrad",
+      name: "Fahrrad",
+      image: "/images/fahrrad-finder.jpg",
+      alt: "Fahrrad Seitenprofil — interaktiver Schadens-Finder",
+      banner:
+        "Wir reparieren alle Fahrradtypen: City-, Trekking-, MTB (Hardtail & Fully), Rennrad, Gravel, Holland-, Falt-, Lasten- & Kinderfahrräder.",
+      zones: BIKE_ZONES,
+    },
+    ebike: {
+      id: "ebike",
+      name: "E-Bike",
+      image: "/images/ebike-finder.jpg",
+      alt: "E-Bike Seitenprofil — interaktiver Schadens-Finder",
+      banner:
+        "Wir reparieren alle E-Bike-Arten & Antriebe: City-, Trekking-, E-MTB, E-Lastenrad & S-Pedelec – Mittel-, Heck- & Frontmotor (Bosch, Shimano Steps, Brose, Yamaha, Bafang u. v. m.).",
+      zones: EBIKE_ZONES,
+    },
+    escooter: {
+      id: "escooter",
+      name: "E-Scooter",
+      image: "/images/escooter-finder.jpg",
+      alt: "E-Scooter Seitenprofil — interaktiver Schadens-Finder",
+      banner:
+        "Wir reparieren alle E-Scooter-Typen & Marken: City-, Klapp-, Langstrecken- & Offroad-Scooter (Xiaomi, Segway-Ninebot, SoFlow, ePowerFun, IO Hawk, Navee u. v. m.).",
+      zones: SCOOTER_ZONES,
+    },
+  };
+
   const initScooterFinder = () => {
+    const selectorEl = document.getElementById("vehicle-selector");
+    const workspaceEl = document.getElementById("finder-workspace");
+    const allVehiclesBtn = document.getElementById("finder-all-btn");
+    const infoTextEl = document.getElementById("vehicle-info-text");
+    const vehicleImg = document.getElementById("finder-vehicle-img");
+    const hotspotsLayer = document.getElementById("finder-hotspots-layer");
+    const mobileZonesEl = document.getElementById("finder-mobile-zones");
     const stage = document.getElementById("finder-stage");
     const viewport = document.getElementById("finder-viewport");
     const zoomLayer = document.getElementById("finder-zoom-layer");
@@ -1132,30 +1914,40 @@
     const panelEyebrow = document.getElementById("finder-panel-eyebrow");
     const panelTitle = document.getElementById("finder-panel-title");
     const panelSubtitle = document.getElementById("finder-panel-subtitle");
-    // Ensure every repair item & option carries optional price: null and videoUrl: null for future expansion
-    Object.values(SCOOTER_ZONES).forEach((zone) => {
-      zone.items.forEach((item) => {
-        if (!("price" in item)) item.price = null;
-        if (!("videoUrl" in item)) item.videoUrl = null;
-        if (Array.isArray(item.options)) {
-          item.options.forEach((opt) => {
-            if (!("price" in opt)) opt.price = null;
-            if (!("videoUrl" in opt)) opt.videoUrl = null;
-          });
-        }
-      });
-    });
-
     const panelBody = document.getElementById("finder-panel-body");
     const panelClose = document.getElementById("finder-panel-close");
     const mobileClose = document.getElementById("finder-mobile-close");
-    const mobileZoneBtns = Array.from(document.querySelectorAll("[data-zone-trigger]"));
     const ctaBtn = document.getElementById("finder-cta-btn");
 
-    if (!stage || !viewport || !zoomLayer || !panel || !panelBody) return;
+    if (!stage || !viewport || !zoomLayer || !panel || !panelBody || !hotspotsLayer || !vehicleImg) return;
 
-    const hotspots = Array.from(stage.querySelectorAll(".hotspot"));
+    // Ensure every repair item & option across ALL 3 vehicles carries optional price: null & videoUrl: null
+    Object.values(VEHICLE_CONFIGS).forEach((cfg) => {
+      Object.values(cfg.zones).forEach((zone) => {
+        zone.items.forEach((item) => {
+          if (!("price" in item)) item.price = null;
+          if (!("videoUrl" in item)) item.videoUrl = null;
+          if (Array.isArray(item.options)) {
+            item.options.forEach((opt) => {
+              if (!("price" in opt)) opt.price = null;
+              if (!("videoUrl" in opt)) opt.videoUrl = null;
+            });
+          }
+        });
+      });
+    });
+
+    const selectCards = Array.from(document.querySelectorAll("[data-select-vehicle]"));
+    const switchBtns = Array.from(document.querySelectorAll("[data-switch-vehicle]"));
+
+    let activeVehicleId = null;
     let activeZoneId = null;
+    let currentHotspots = [];
+
+    const getCurrentZones = () => {
+      const cfg = VEHICLE_CONFIGS[activeVehicleId];
+      return cfg ? cfg.zones : {};
+    };
 
     const computeZoomTransform = (zone) => {
       const stageW = viewport.clientWidth || stage.clientWidth;
@@ -1164,7 +1956,6 @@
       const layerH = zoomLayer.clientHeight || stageH;
       const isMobile = window.innerWidth < 768;
 
-      // On desktop/tablet (>= 768px), frame zoomed area cleanly in left 54%; on mobile (< 768px), center in top 32dvh window
       const targetScreenX = isMobile ? 0.5 : 0.27;
       const targetScreenY = 0.5;
       const zoomScale = isMobile ? Math.min(zone.scale, 2.2) : zone.scale;
@@ -1178,26 +1969,29 @@
       return { scale: zoomScale, x: tx, y: ty };
     };
 
-    const buildErrorCodeLookup = (item) => {
+    const buildErrorCodeLookup = (lookupType) => {
+      const isEbike = lookupType === "ebike";
+      const codeSet = isEbike ? EBIKE_ERROR_CODES : SCOOTER_ERROR_CODES;
+      const brands = isEbike
+        ? ["Alle", "Bosch", "Shimano Steps", "Yamaha", "Brose / Bafang"]
+        : ["Alle", "Xiaomi / Ninebot", "SoFlow / Navee", "ePowerFun", "Universal"];
+
       const wrap = document.createElement("div");
       wrap.className = "error-lookup";
 
       const searchInput = document.createElement("input");
       searchInput.type = "search";
       searchInput.className = "error-search-input";
-      searchInput.placeholder = "Fehlercode oder Begriff suchen (z. B. 14, 18, E3, Bremse)...";
+      searchInput.placeholder = isEbike
+        ? "Fehlercode suchen (z. B. 503, E014, Er 13, 30)..."
+        : "Fehlercode oder Begriff suchen (z. B. 14, 18, E3, Bremse)...";
       searchInput.setAttribute("aria-label", "Fehlercode suchen");
 
-      const brands = ["Alle", "Xiaomi / Ninebot", "SoFlow / Navee", "ePowerFun", "Universal"];
       let currentBrand = "Alle";
 
       const tabs = document.createElement("div");
       tabs.className = "error-brand-tabs";
       tabs.setAttribute("role", "tablist");
-
-      const beepNote = document.createElement("p");
-      beepNote.className = "error-beep-note";
-      beepNote.textContent = "Piepcode-Hinweis (Xiaomi/Ninebot): Langer Piepton = Zehnerstelle (10er), kurzer Piepton = Einerstelle (1er).";
 
       const list = document.createElement("div");
       list.className = "error-code-list";
@@ -1206,7 +2000,7 @@
         const query = searchInput.value.trim().toLowerCase();
         list.innerHTML = "";
 
-        const filtered = SCOOTER_ERROR_CODES.filter((entry) => {
+        const filtered = codeSet.filter((entry) => {
           const brandOk = currentBrand === "Alle" || entry.brand === currentBrand;
           const queryOk =
             !query ||
@@ -1219,7 +2013,7 @@
         if (filtered.length === 0) {
           const empty = document.createElement("p");
           empty.className = "option-note";
-          empty.textContent = "Kein passender Code gefunden — wir lesen deinen Scooter direkt in der Werkstatt aus.";
+          empty.textContent = "Kein passender Code gefunden — wir lesen dein Fahrzeug direkt in der Werkstatt aus.";
           list.appendChild(empty);
           return;
         }
@@ -1259,7 +2053,14 @@
 
       wrap.appendChild(searchInput);
       wrap.appendChild(tabs);
-      wrap.appendChild(beepNote);
+
+      if (!isEbike) {
+        const beepNote = document.createElement("p");
+        beepNote.className = "error-beep-note";
+        beepNote.textContent = "Piepcode-Hinweis (Xiaomi/Ninebot): Langer Piepton = Zehnerstelle (10er), kurzer Piepton = Einerstelle (1er).";
+        wrap.appendChild(beepNote);
+      }
+
       wrap.appendChild(list);
       renderCodes();
 
@@ -1298,7 +2099,7 @@
         content.hidden = true;
 
         if (item.hasErrorLookup) {
-          content.appendChild(buildErrorCodeLookup(item));
+          content.appendChild(buildErrorCodeLookup(item.hasErrorLookup));
         }
 
         if (Array.isArray(item.options) && item.options.length > 0) {
@@ -1344,8 +2145,31 @@
       });
     };
 
+    const resetZoom = (instant = false) => {
+      activeZoneId = null;
+      stage.classList.remove("is-zoomed");
+      document.body.classList.remove("finder-mobile-lock");
+      panel.setAttribute("aria-hidden", "true");
+      currentHotspots.forEach((btn) => btn.classList.remove("is-active"));
+
+      if (typeof gsap !== "undefined" && !prefersReducedMotion && !instant) {
+        gsap.to(zoomLayer, {
+          scale: 1,
+          x: 0,
+          y: 0,
+          duration: 0.75,
+          ease: "power3.inOut",
+          overwrite: true,
+        });
+      } else if (typeof gsap !== "undefined") {
+        gsap.set(zoomLayer, { scale: 1, x: 0, y: 0 });
+      } else {
+        zoomLayer.style.transform = "translate3d(0, 0, 0) scale(1)";
+      }
+    };
+
     const openZone = (zoneId) => {
-      const zone = SCOOTER_ZONES[zoneId];
+      const zone = getCurrentZones()[zoneId];
       if (!zone) return;
 
       activeZoneId = zoneId;
@@ -1356,13 +2180,12 @@
         document.body.classList.add("finder-mobile-lock");
       }
 
-      hotspots.forEach((btn) => {
+      currentHotspots.forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.zone === zoneId);
       });
 
       renderZonePanel(zone);
 
-      // Delay transform calculation by 1 frame so mobile 32dvh viewport dimensions are settled
       window.requestAnimationFrame(() => {
         const target = computeZoomTransform(zone);
         if (typeof gsap !== "undefined" && !prefersReducedMotion) {
@@ -1380,50 +2203,145 @@
       });
     };
 
-    const resetZoom = () => {
-      if (!activeZoneId) return;
-      activeZoneId = null;
-      stage.classList.remove("is-zoomed");
-      document.body.classList.remove("finder-mobile-lock");
-      panel.setAttribute("aria-hidden", "true");
-      hotspots.forEach((btn) => btn.classList.remove("is-active"));
+    const renderVehicleStage = (vehicleId) => {
+      const cfg = VEHICLE_CONFIGS[vehicleId];
+      if (!cfg) return;
 
-      if (typeof gsap !== "undefined" && !prefersReducedMotion) {
-        gsap.to(zoomLayer, {
-          scale: 1,
-          x: 0,
-          y: 0,
-          duration: 0.75,
-          ease: "power3.inOut",
-          overwrite: true,
+      resetZoom(true);
+      activeVehicleId = vehicleId;
+
+      // Update active switcher tabs
+      switchBtns.forEach((btn) => {
+        const active = btn.dataset.switchVehicle === vehicleId;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+
+      // Update info banner & studio vehicle image
+      if (infoTextEl) infoTextEl.textContent = cfg.banner;
+      vehicleImg.src = cfg.image;
+      vehicleImg.alt = cfg.alt;
+
+      // Render glowing royal-blue hotspots for this vehicle
+      hotspotsLayer.innerHTML = "";
+      currentHotspots = [];
+
+      const zoneList = Object.values(cfg.zones);
+      zoneList.forEach((zone) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `hotspot hotspot-label-${zone.pillPos || "bottom"}`;
+        btn.dataset.zone = zone.id;
+        btn.style.left = `${zone.x}%`;
+        btn.style.top = `${zone.y}%`;
+        btn.setAttribute("aria-label", `${zone.label} untersuchen`);
+        btn.innerHTML = `
+          <span class="hotspot-pulse" aria-hidden="true"></span>
+          <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">${zone.index}</span></span>
+          <span class="hotspot-pill">${zone.label}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (zone.id === activeZoneId) {
+            resetZoom();
+          } else {
+            openZone(zone.id);
+          }
         });
-      } else {
-        zoomLayer.style.transform = "translate3d(0, 0, 0) scale(1)";
+        hotspotsLayer.appendChild(btn);
+        currentHotspots.push(btn);
+      });
+
+      // Render tappable mobile zone buttons directly below the image (< 768px)
+      if (mobileZonesEl) {
+        mobileZonesEl.innerHTML = "";
+        zoneList.forEach((zone, idx) => {
+          const isOddLast = zoneList.length % 2 === 1 && idx === zoneList.length - 1;
+          const mBtn = document.createElement("button");
+          mBtn.type = "button";
+          mBtn.className = "mobile-zone-btn" + (isOddLast ? " mobile-zone-btn-wide" : "");
+          mBtn.dataset.zoneTrigger = zone.id;
+          mBtn.innerHTML = `
+            <span class="mobile-zone-num">${zone.index}</span>
+            <span class="mobile-zone-label">${zone.shortLabel || zone.label}</span>
+            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
+          `;
+          mBtn.addEventListener("click", () => openZone(zone.id));
+          mobileZonesEl.appendChild(mBtn);
+        });
       }
     };
 
-    hotspots.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const zoneId = btn.dataset.zone;
-        if (zoneId === activeZoneId) {
-          resetZoom();
+    const openVehicleWorkspace = (vehicleId) => {
+      const alreadyInWorkspace = workspaceEl && !workspaceEl.hidden;
+      renderVehicleStage(vehicleId);
+
+      if (selectorEl) selectorEl.hidden = true;
+      if (workspaceEl) workspaceEl.hidden = false;
+
+      if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+        if (!alreadyInWorkspace && workspaceEl) {
+          gsap.fromTo(
+            workspaceEl,
+            { opacity: 0, y: 22 },
+            { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", clearProps: "transform,opacity" }
+          );
         } else {
-          openZone(zoneId);
+          gsap.fromTo(
+            zoomLayer,
+            { opacity: 0.25, scale: 0.96 },
+            { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out", clearProps: "opacity" }
+          );
+        }
+      }
+
+      if (typeof ScrollTrigger !== "undefined") {
+        ScrollTrigger.refresh();
+      }
+    };
+
+    const showAllVehicles = () => {
+      resetZoom(true);
+      activeVehicleId = null;
+      if (workspaceEl) workspaceEl.hidden = true;
+      if (selectorEl) {
+        selectorEl.hidden = false;
+        if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+          gsap.fromTo(
+            selectorEl,
+            { opacity: 0, y: 18 },
+            { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", clearProps: "transform,opacity" }
+          );
+        }
+      }
+      if (typeof ScrollTrigger !== "undefined") {
+        ScrollTrigger.refresh();
+      }
+    };
+
+    selectCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const vId = card.dataset.selectVehicle;
+        if (vId) openVehicleWorkspace(vId);
+      });
+    });
+
+    switchBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vId = btn.dataset.switchVehicle;
+        if (vId && vId !== activeVehicleId) {
+          openVehicleWorkspace(vId);
         }
       });
     });
 
-    mobileZoneBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const zoneId = btn.dataset.zoneTrigger;
-        if (zoneId) openZone(zoneId);
-      });
-    });
+    if (allVehiclesBtn) {
+      allVehiclesBtn.addEventListener("click", showAllVehicles);
+    }
 
-    if (backBtn) backBtn.addEventListener("click", resetZoom);
-    if (panelClose) panelClose.addEventListener("click", resetZoom);
-    if (mobileClose) mobileClose.addEventListener("click", resetZoom);
-    if (backdrop) backdrop.addEventListener("click", resetZoom);
+    if (backBtn) backBtn.addEventListener("click", () => resetZoom());
+    if (panelClose) panelClose.addEventListener("click", () => resetZoom());
+    if (mobileClose) mobileClose.addEventListener("click", () => resetZoom());
+    if (backdrop) backdrop.addEventListener("click", () => resetZoom());
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && activeZoneId) {
@@ -1431,11 +2349,10 @@
       }
     });
 
-    // Re-center zoomed view cleanly & sync mobile scroll lock on viewport resize
     window.addEventListener("resize", () => {
       if (!activeZoneId) return;
       document.body.classList.toggle("finder-mobile-lock", window.innerWidth < 768);
-      const zone = SCOOTER_ZONES[activeZoneId];
+      const zone = getCurrentZones()[activeZoneId];
       if (!zone) return;
       const target = computeZoomTransform(zone);
       if (typeof gsap !== "undefined") {
@@ -1445,7 +2362,6 @@
       }
     });
 
-    // Simple CTA: close mobile overlay if open and scroll smoothly to #standort (no pre-fill)
     if (ctaBtn) {
       ctaBtn.addEventListener("click", () => {
         if (window.innerWidth < 768) {
