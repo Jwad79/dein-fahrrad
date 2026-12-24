@@ -886,10 +886,10 @@
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas, { passive: true });
 
-    // Cursor physics & tread trail state
-    const MAX_MARKS = 90;
-    const STAMP_SPACING_PX = 14;
-    const MARK_LIFETIME_MS = 500;
+    // Cursor physics & realistic chevron tread trail state
+    const MAX_MARKS = 220;
+    const STAMP_SPACING_PX = 6;
+    const TRAIL_LIFETIME = 1200;
 
     const marks = [];
     let mouseX = -100;
@@ -962,21 +962,23 @@
         const dir = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : Math.sign(dy);
         angularVelocity += Math.min(dist, 48) * 0.45 * (dir || 1);
 
-        // Stamp fading twin-block tire-tread marks every ~14px
+        // Stamp dense, gap-free interpolated chevron tire-tread marks every 6px
         const stampDx = mouseX - lastStampX;
         const stampDy = mouseY - lastStampY;
         const stampDist = Math.hypot(stampDx, stampDy);
 
         if (stampDist >= STAMP_SPACING_PX) {
           const angle = Math.atan2(stampDy, stampDx);
-          const steps = Math.min(4, Math.floor(stampDist / STAMP_SPACING_PX));
+          const steps = Math.min(24, Math.floor(stampDist / STAMP_SPACING_PX));
+          const ux = stampDx / stampDist;
+          const uy = stampDy / stampDist;
           const now = performance.now();
 
           for (let s = 1; s <= steps; s++) {
-            const frac = s / steps;
+            const d = s * STAMP_SPACING_PX;
             marks.push({
-              x: lastStampX + stampDx * frac,
-              y: lastStampY + stampDy * frac,
+              x: lastStampX + ux * d,
+              y: lastStampY + uy * d,
               angle,
               born: now,
             });
@@ -986,8 +988,8 @@
             marks.shift();
           }
 
-          lastStampX = mouseX;
-          lastStampY = mouseY;
+          lastStampX += ux * (steps * STAMP_SPACING_PX);
+          lastStampY += uy * (steps * STAMP_SPACING_PX);
         }
 
         updateHoverState(event.target);
@@ -1046,28 +1048,57 @@
           wheelEl.style.transform = `rotate(${rotationDeg.toFixed(2)}deg)`;
         }
 
-        // Render fading twin-block tire-tread marks on #tire-trail-canvas
+        // Render realistic chevron / V-tread tire track on #tire-trail-canvas
         ctx.clearRect(0, 0, viewW, viewH);
 
         for (let i = marks.length - 1; i >= 0; i--) {
           const m = marks[i];
           const age = now - m.born;
-          if (age >= MARK_LIFETIME_MS) {
+          if (age >= TRAIL_LIFETIME) {
             marks.splice(i, 1);
             continue;
           }
 
-          const life = 1 - age / MARK_LIFETIME_MS;
-          const alpha = life * life * 0.52;
+          // Smooth ease-out alpha fade: vivid right behind the wheel, melting to 0 at 1200ms
+          const progress = age / TRAIL_LIFETIME;
+          const life = 1 - Math.pow(progress, 1.65);
+          const bedAlpha = (life * 0.24).toFixed(3);
+          const lugAlpha = (life * 0.62).toFixed(3);
+          const edgeAlpha = (life * 0.72).toFixed(3);
 
           ctx.save();
           ctx.translate(m.x, m.y);
           ctx.rotate(m.angle);
-          ctx.fillStyle = `rgba(0, 82, 180, ${alpha.toFixed(3)})`;
 
-          // Twin-block staggered bicycle tire tread cleats
-          ctx.fillRect(-3.2, -5.2, 6.4, 2.5);
-          ctx.fillRect(-1.8, 2.7, 6.4, 2.5);
+          // 1. Subtle dark-translucent tire track bed (~18px wide)
+          ctx.fillStyle = `rgba(3, 8, 18, ${bedAlpha})`;
+          ctx.fillRect(-3.5, -9, 7, 18);
+
+          // 2. Angled V-shaped / chevron tread lugs with clean narrow center channel (y = -1.3..+1.3 clear)
+          ctx.fillStyle = `rgba(0, 82, 180, ${lugAlpha})`;
+          ctx.strokeStyle = `rgba(56, 139, 253, ${edgeAlpha})`;
+          ctx.lineWidth = 0.75;
+
+          // Left angled chevron lug (pointing forward along +x)
+          ctx.beginPath();
+          ctx.moveTo(2.4, -1.4);
+          ctx.lineTo(-1.1, -7.8);
+          ctx.lineTo(-3.4, -7.2);
+          ctx.lineTo(0.1, -1.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Right angled chevron lug (staggered slightly for authentic MTB / e-scooter tread)
+          ctx.beginPath();
+          ctx.moveTo(0.1, 1.4);
+          ctx.lineTo(-3.4, 7.8);
+          ctx.lineTo(-5.7, 7.2);
+          ctx.lineTo(-2.2, 1.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
           ctx.restore();
         }
 
