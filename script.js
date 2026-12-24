@@ -63,6 +63,7 @@
     const fallbackGlow = document.getElementById("hero-fallback-glow");
     const fallbackLogo = document.getElementById("hero-fallback-logo");
     const framesCanvas = document.getElementById("hero-frames-canvas");
+    const mobileFinale = document.getElementById("hero-finale-mobile");
     const chapters = Array.from(document.querySelectorAll(".chapter"));
 
     if (!heroSequence || !videoFrame || !videoPortal || !heroVideo) return;
@@ -198,7 +199,7 @@
 
     // In ?debug=1 mode, also verify asset HTTP status codes explicitly
     if (isDebugMode) {
-      ["/videos/hero-scroll.mp4", "/images/hero-poster.jpg", "/images/logo.png"].forEach((url) => {
+      ["/videos/hero-scroll.mp4", "/images/hero-poster.jpg", "/images/hero-finale-mobile.jpg", "/images/logo.png"].forEach((url) => {
         fetch(url, { method: "HEAD" })
           .then((res) => {
             if (!res.ok) recordDebugError(`${res.status} ${url}`);
@@ -294,6 +295,17 @@
 
       const scrubT = clamp01((currentProgress - 0.12) / 0.76);
       renderFallbackStage(scrubT);
+
+      // Mobile (<= 767px): smoothly crossfade into full-bleed vertical finale image at Chapter 03
+      if (mobileFinale) {
+        if (window.innerWidth <= 767 && currentProgress >= 0.11) {
+          // Crossfades smoothly across the 7.45s -> 8.15s transition into Chapter 03 (and holds through exit)
+          const finaleT = clamp01((displayTime - 7.45) / 0.7);
+          mobileFinale.style.opacity = finaleT.toFixed(3);
+        } else {
+          mobileFinale.style.opacity = "0";
+        }
+      }
 
       // Show chapters once portal has opened (progress >= 0.11) and before exit finishes
       const scrubVisible = currentProgress >= 0.11 && currentProgress <= 0.96;
