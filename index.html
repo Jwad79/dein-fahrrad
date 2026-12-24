@@ -16,7 +16,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- Top Sticky Navigation Bar -->
@@ -356,7 +356,17 @@
             id="finder-back-btn"
             aria-label="Zurück zur Übersicht"
           >
-            ← Zurück zur Übersicht
+            <span>← Zurück</span><span class="back-label-long">&nbsp;zur Übersicht</span>
+          </button>
+
+          <!-- Mobile Top-Right Close Button (visible in mobile 100dvh full-screen sheet) -->
+          <button
+            type="button"
+            class="finder-mobile-close"
+            id="finder-mobile-close"
+            aria-label="Detailansicht schließen"
+          >
+            ×
           </button>
 
           <!-- Dimmed Clickable Backdrop to Exit Zoom -->
@@ -383,7 +393,7 @@
                 aria-label="1. Cockpit und Gas/Bremse untersuchen"
               >
                 <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"></span>
+                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">1</span></span>
                 <span class="hotspot-pill">1. Cockpit &amp; Gas/Bremse</span>
               </button>
 
@@ -395,7 +405,7 @@
                 aria-label="2. Klappgelenk und Kabel untersuchen"
               >
                 <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"></span>
+                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">2</span></span>
                 <span class="hotspot-pill">2. Klappgelenk &amp; Kabel</span>
               </button>
 
@@ -407,7 +417,7 @@
                 aria-label="3. Vorderrad und Bremse untersuchen"
               >
                 <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"></span>
+                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">3</span></span>
                 <span class="hotspot-pill">3. Vorderrad &amp; Bremse</span>
               </button>
 
@@ -419,7 +429,7 @@
                 aria-label="4. Akku und Controller untersuchen"
               >
                 <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"></span>
+                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">4</span></span>
                 <span class="hotspot-pill">4. Akku &amp; Controller</span>
               </button>
 
@@ -431,7 +441,7 @@
                 aria-label="5. Motor und Hinterrad untersuchen"
               >
                 <span class="hotspot-pulse" aria-hidden="true"></span>
-                <span class="hotspot-core" aria-hidden="true"></span>
+                <span class="hotspot-core" aria-hidden="true"><span class="hotspot-num">5</span></span>
                 <span class="hotspot-pill">5. Motor &amp; Hinterrad</span>
               </button>
             </div>
@@ -475,6 +485,35 @@
               </button>
             </div>
           </aside>
+        </div>
+
+        <!-- Mobile Tappable Zone List (< 768px, directly below the scooter image) -->
+        <div class="finder-mobile-zones" id="finder-mobile-zones" aria-label="E-Scooter Bereiche auswählen">
+          <button type="button" class="mobile-zone-btn" data-zone-trigger="cockpit">
+            <span class="mobile-zone-num">1</span>
+            <span class="mobile-zone-label">Cockpit &amp; Gas/Bremse</span>
+            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="mobile-zone-btn" data-zone-trigger="folding">
+            <span class="mobile-zone-num">2</span>
+            <span class="mobile-zone-label">Klappgelenk &amp; Kabel</span>
+            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="mobile-zone-btn" data-zone-trigger="front-wheel">
+            <span class="mobile-zone-num">3</span>
+            <span class="mobile-zone-label">Vorderrad &amp; Bremse</span>
+            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="mobile-zone-btn" data-zone-trigger="battery">
+            <span class="mobile-zone-num">4</span>
+            <span class="mobile-zone-label">Akku &amp; Controller</span>
+            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="mobile-zone-btn mobile-zone-btn-wide" data-zone-trigger="rear-motor">
+            <span class="mobile-zone-num">5</span>
+            <span class="mobile-zone-label">Motor &amp; Hinterrad</span>
+            <span class="mobile-zone-arrow" aria-hidden="true">›</span>
+          </button>
         </div>
       </div>
     </section>
@@ -702,6 +741,6 @@
   <!-- GSAP & ScrollTrigger via Official CDN (Loaded BEFORE script.js) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>

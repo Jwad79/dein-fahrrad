@@ -1134,6 +1134,8 @@
     const panelSubtitle = document.getElementById("finder-panel-subtitle");
     const panelBody = document.getElementById("finder-panel-body");
     const panelClose = document.getElementById("finder-panel-close");
+    const mobileClose = document.getElementById("finder-mobile-close");
+    const mobileZoneBtns = Array.from(document.querySelectorAll("[data-zone-trigger]"));
     const ctaBtn = document.getElementById("finder-cta-btn");
     const defectBanner = document.getElementById("selected-defect-banner");
     const defectText = document.getElementById("selected-defect-text");
@@ -1157,12 +1159,12 @@
       const stageH = viewport.clientHeight || stage.clientHeight;
       const layerW = zoomLayer.clientWidth || stageW;
       const layerH = zoomLayer.clientHeight || stageH;
-      const isMobile = window.innerWidth <= 960;
+      const isMobile = window.innerWidth < 768;
 
-      // On desktop, frame the zoomed area cleanly in the left 54% while the detail panel sits on the right
+      // On desktop/tablet (>= 768px), frame zoomed area cleanly in left 54%; on mobile (< 768px), center in top 32dvh window
       const targetScreenX = isMobile ? 0.5 : 0.27;
       const targetScreenY = 0.5;
-      const zoomScale = isMobile ? Math.min(zone.scale, 2.15) : zone.scale;
+      const zoomScale = isMobile ? Math.min(zone.scale, 2.2) : zone.scale;
 
       const fx = zone.x / 100;
       const fy = zone.y / 100;
@@ -1383,13 +1385,17 @@
       stage.classList.add("is-zoomed");
       panel.setAttribute("aria-hidden", "false");
 
+      if (window.innerWidth < 768) {
+        document.body.classList.add("finder-mobile-lock");
+      }
+
       hotspots.forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.zone === zoneId);
       });
 
       renderZonePanel(zone);
 
-      // Delay transform calculation by 1 frame on mobile so collapsed viewport height is settled
+      // Delay transform calculation by 1 frame so mobile 32dvh viewport dimensions are settled
       window.requestAnimationFrame(() => {
         const target = computeZoomTransform(zone);
         if (typeof gsap !== "undefined" && !prefersReducedMotion) {
@@ -1411,6 +1417,7 @@
       if (!activeZoneId) return;
       activeZoneId = null;
       stage.classList.remove("is-zoomed");
+      document.body.classList.remove("finder-mobile-lock");
       panel.setAttribute("aria-hidden", "true");
       hotspots.forEach((btn) => btn.classList.remove("is-active"));
 
@@ -1439,8 +1446,16 @@
       });
     });
 
+    mobileZoneBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const zoneId = btn.dataset.zoneTrigger;
+        if (zoneId) openZone(zoneId);
+      });
+    });
+
     if (backBtn) backBtn.addEventListener("click", resetZoom);
     if (panelClose) panelClose.addEventListener("click", resetZoom);
+    if (mobileClose) mobileClose.addEventListener("click", resetZoom);
     if (backdrop) backdrop.addEventListener("click", resetZoom);
 
     document.addEventListener("keydown", (event) => {
@@ -1449,9 +1464,10 @@
       }
     });
 
-    // Re-center zoomed view cleanly on viewport resize
+    // Re-center zoomed view cleanly & sync mobile scroll lock on viewport resize
     window.addEventListener("resize", () => {
       if (!activeZoneId) return;
+      document.body.classList.toggle("finder-mobile-lock", window.innerWidth < 768);
       const zone = SCOOTER_ZONES[activeZoneId];
       if (!zone) return;
       const target = computeZoomTransform(zone);
@@ -1496,6 +1512,9 @@
         const summary = parts.filter(Boolean).join(" · ");
 
         updateContactPrefill(summary);
+        if (window.innerWidth < 768) {
+          resetZoom();
+        }
         const contactEl = document.getElementById("standort");
         if (contactEl) {
           contactEl.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });

@@ -1107,6 +1107,16 @@ button:focus-visible {
   border-color: rgba(0, 82, 180, 0.85);
 }
 
+/* Mobile Top-Right Close Button (hidden on desktop/tablet >= 768px) */
+.finder-mobile-close {
+  display: none;
+}
+
+/* Mobile Zone List Below Scooter (hidden on desktop/tablet >= 768px) */
+.finder-mobile-zones {
+  display: none;
+}
+
 /* Scooter Viewport & GSAP Zoom Layer */
 .finder-viewport {
   position: relative;
@@ -1173,7 +1183,19 @@ button:focus-visible {
   background: radial-gradient(circle at 35% 35%, #7BB4FF 0%, #0052B4 70%);
   border: 2px solid #FFFFFF;
   box-shadow: 0 0 14px rgba(0, 82, 180, 0.95);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: transform 0.25s var(--ease-out-expo);
+}
+
+.hotspot-num {
+  display: none;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #FFFFFF;
 }
 
 .hotspot:hover .hotspot-core,
@@ -1399,7 +1421,7 @@ button:focus-visible {
   flex: 0 0 auto;
   width: 100%;
   height: auto;
-  padding: 16px 18px;
+  padding: 15px 16px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -1420,15 +1442,15 @@ button:focus-visible {
 
 .repair-title {
   font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: 15.5px;
   font-weight: 600;
   color: #FFFFFF;
-  line-height: 1.45;
+  line-height: 1.35;
 }
 
 .repair-summary {
-  font-size: 0.82rem;
-  color: var(--text-muted);
+  font-size: 13.5px;
+  color: #B8BCC6;
   line-height: 1.45;
 }
 
@@ -1534,9 +1556,9 @@ button:focus-visible {
 .option-pros-cons {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  font-size: 0.76rem;
-  line-height: 1.4;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .option-pro {
@@ -1619,11 +1641,12 @@ button:focus-visible {
 }
 
 .error-code-list {
-  max-height: 210px;
+  max-height: 220px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
   padding-right: 0.15rem;
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 82, 180, 0.5) transparent;
@@ -1716,95 +1739,237 @@ button:focus-visible {
   cursor: pointer;
 }
 
-/* Responsive E-Scooter Schadens-Finder (Tablet & Portrait Mobile < 960px) */
-@media (max-width: 960px) {
+/* Lock body scroll & hide bell toggle when mobile full-screen Schadens-Finder sheet is open */
+body.finder-mobile-lock {
+  overflow: hidden !important;
+}
+
+body.finder-mobile-lock #bell-sound-toggle {
+  display: none !important;
+}
+
+/* Mobile Native-App Schadens-Finder Experience (< 768px) */
+@media (max-width: 767px) {
   .finder-stage {
     flex-direction: column;
     justify-content: flex-start;
     min-height: auto;
-    border-radius: 22px;
+    border-radius: 20px;
   }
 
   .finder-viewport {
     width: 100%;
     height: auto;
     overflow: hidden;
-    transition: height 0.55s var(--ease-out-expo);
-  }
-
-  .finder-stage.is-zoomed .finder-viewport {
-    height: min(44vh, 330px);
   }
 
   .finder-zoom-layer {
     width: 100%;
-    max-width: 560px;
+    max-width: 100%;
+  }
+
+  /* Overview State: Clean numbered glowing blue hotspot dots (1-5), hide overlapping text pills */
+  .hotspot {
+    width: 34px;
+    height: 34px;
+  }
+
+  .hotspot-core {
+    width: 24px;
+    height: 24px;
+    border-width: 1.75px;
+  }
+
+  .hotspot-num {
+    display: inline-block;
+  }
+
+  .hotspot-pill {
+    display: none !important;
+  }
+
+  /* Mobile Tappable Zone List directly below the scooter image */
+  .finder-mobile-zones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .mobile-zone-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 13px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .mobile-zone-btn:active {
+    transform: scale(0.98);
+    border-color: #0052B4;
+    background: rgba(0, 82, 180, 0.18);
+  }
+
+  .mobile-zone-btn-wide {
+    grid-column: span 2;
+  }
+
+  .mobile-zone-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background: rgba(0, 82, 180, 0.26);
+    border: 1px solid rgba(93, 162, 255, 0.55);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mobile-zone-label {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #F4F4F5;
+  }
+
+  .mobile-zone-arrow {
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  /* Zoomed-In Mobile Detail View: Full-Screen 100dvh Native App Sheet */
+  .finder-stage.is-zoomed {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    z-index: 1000;
+    border-radius: 0;
+    border: 0;
+    background: #0A0A0C;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .finder-stage.is-zoomed .finder-backdrop {
+    display: none;
+  }
+
+  /* Top 32dvh Zoomed Scooter Window */
+  .finder-stage.is-zoomed .finder-viewport {
+    height: 32dvh;
+    flex: 0 0 auto;
+    overflow: hidden;
+    position: relative;
+    background: #000000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .back-label-long {
+    display: none;
   }
 
   .finder-back-btn {
-    top: 0.75rem;
-    left: 0.75rem;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
     height: 36px;
-    padding: 0 0.9rem;
-    font-size: 0.78rem;
+    padding: 0 14px;
+    font-size: 13px;
   }
 
+  .finder-mobile-close {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    z-index: 25;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    background: rgba(8, 10, 16, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #FFFFFF;
+    font-size: 20px;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .finder-stage.is-zoomed .finder-mobile-close {
+    display: inline-flex;
+  }
+
+  /* Hide panel when collapsed on mobile overview */
   .finder-panel {
+    display: none;
+  }
+
+  /* Middle + Bottom Sheet Area (flex: 1 1 auto; min-height: 0) */
+  .finder-stage.is-zoomed .finder-panel {
     position: relative;
     top: auto;
     right: auto;
     bottom: auto;
     width: 100%;
-    max-height: 0;
-    border-radius: 20px 20px 0 0;
-    border-left: 0;
-    border-right: 0;
-    border-bottom: 0;
-    transform: translateY(24px);
-    transition:
-      max-height 0.55s var(--ease-out-expo),
-      opacity 0.4s ease,
-      transform 0.5s var(--ease-out-expo);
-  }
-
-  .finder-stage.is-zoomed .finder-panel {
-    max-height: 68vh;
-    transform: translateY(0);
-  }
-
-  .finder-panel-body {
     flex: 1 1 auto;
     min-height: 0;
-  }
-}
-
-@media (max-width: 640px) {
-  .hotspot {
-    width: 28px;
-    height: 28px;
-  }
-
-  .hotspot-core {
-    width: 12px;
-    height: 12px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+    border: 0;
+    background: #0A0A0C;
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
 
-  .hotspot-pill {
-    font-size: 0.66rem;
-    padding: 0.28rem 0.55rem;
+  .finder-stage.is-zoomed .finder-panel-header {
+    flex: 0 0 auto;
+    padding: 14px 16px 10px;
   }
 
-  .hotspot-label-right .hotspot-pill {
-    left: calc(100% + 6px);
+  .finder-stage.is-zoomed .finder-panel-close {
+    display: none;
   }
 
-  .hotspot-label-left .hotspot-pill {
-    right: auto;
-    left: calc(100% + 6px);
+  .finder-stage.is-zoomed .finder-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px 20px;
   }
 
-  .hotspot-label-bottom .hotspot-pill {
-    top: calc(100% + 6px);
+  .finder-stage.is-zoomed .finder-panel-footer {
+    flex: 0 0 auto;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0A0A0C;
   }
 }
 
