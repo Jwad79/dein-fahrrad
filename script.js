@@ -1928,10 +1928,10 @@
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas, { passive: true });
 
-    // Cursor physics & realistic chevron tread trail state
+    // Cursor physics & subtle slim chevron tread trail state
     const MAX_MARKS = 220;
-    const STAMP_SPACING_PX = 6;
-    const TRAIL_LIFETIME = 800;
+    const STAMP_SPACING_PX = 5;
+    const TRAIL_LIFETIME = 900;
 
     const marks = [];
     let mouseX = -100;
@@ -1972,7 +1972,7 @@
       const interactive = target.closest(interactiveSelector);
       isHovering = Boolean(interactive);
       cursorEl.classList.toggle("tire-cursor-hover", isHovering);
-      targetScale = isHovering ? 60 / 44 : 1; // 44px default -> 60px on hover
+      targetScale = isHovering ? 36 / 26 : 1; // 26px default -> 36px on hover
     };
 
     document.addEventListener(
@@ -2090,7 +2090,7 @@
           wheelEl.style.transform = `rotate(${rotationDeg.toFixed(2)}deg)`;
         }
 
-        // Render realistic chevron / V-tread tire track on #tire-trail-canvas
+        // Render slimmer, subtler ~10px chevron / V-tread tire track on #tire-trail-canvas
         ctx.clearRect(0, 0, viewW, viewH);
 
         for (let i = marks.length - 1; i >= 0; i--) {
@@ -2101,42 +2101,42 @@
             continue;
           }
 
-          // Smooth ease-out alpha fade: vivid right behind the wheel, melting to 0 at 1200ms
+          // Smooth ease-out alpha fade: subtle ~0.24 peak right behind wheel, melting to 0 at 900ms
           const progress = age / TRAIL_LIFETIME;
           const life = 1 - Math.pow(progress, 1.65);
-          const bedAlpha = (life * 0.24).toFixed(3);
-          const lugAlpha = (life * 0.62).toFixed(3);
-          const edgeAlpha = (life * 0.72).toFixed(3);
+          const bedAlpha = (life * 0.14).toFixed(3);
+          const lugAlpha = (life * 0.24).toFixed(3);
+          const edgeAlpha = (life * 0.26).toFixed(3);
 
           ctx.save();
           ctx.translate(m.x, m.y);
           ctx.rotate(m.angle);
 
-          // 1. Subtle dark-translucent tire track bed (~18px wide)
+          // 1. Subtle dark-translucent tire track bed (~10px wide)
           ctx.fillStyle = `rgba(3, 8, 18, ${bedAlpha})`;
-          ctx.fillRect(-3.5, -9, 7, 18);
+          ctx.fillRect(-2.2, -5, 4.4, 10);
 
-          // 2. Angled V-shaped / chevron tread lugs with clean narrow center channel (y = -1.3..+1.3 clear)
+          // 2. Fine proportional chevron / V-tread lugs with clean narrow center groove (y = -0.8..+0.8 clear)
           ctx.fillStyle = `rgba(0, 82, 180, ${lugAlpha})`;
           ctx.strokeStyle = `rgba(56, 139, 253, ${edgeAlpha})`;
-          ctx.lineWidth = 0.75;
+          ctx.lineWidth = 0.6;
 
-          // Left angled chevron lug (pointing forward along +x)
+          // Left angled chevron lug
           ctx.beginPath();
-          ctx.moveTo(2.4, -1.4);
-          ctx.lineTo(-1.1, -7.8);
-          ctx.lineTo(-3.4, -7.2);
-          ctx.lineTo(0.1, -1.4);
+          ctx.moveTo(1.4, -0.8);
+          ctx.lineTo(-0.7, -4.4);
+          ctx.lineTo(-2.1, -4.0);
+          ctx.lineTo(0.0, -0.8);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // Right angled chevron lug (staggered slightly for authentic MTB / e-scooter tread)
+          // Right angled chevron lug (staggered)
           ctx.beginPath();
-          ctx.moveTo(0.1, 1.4);
-          ctx.lineTo(-3.4, 7.8);
-          ctx.lineTo(-5.7, 7.2);
-          ctx.lineTo(-2.2, 1.4);
+          ctx.moveTo(0.0, 0.8);
+          ctx.lineTo(-2.1, 4.4);
+          ctx.lineTo(-3.5, 4.0);
+          ctx.lineTo(-1.4, 0.8);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
