@@ -776,60 +776,77 @@
     const interactiveSelector = 'a, button, [role="button"], .hotspot';
     const textInputSelector = 'input, textarea, select, [contenteditable="true"]';
 
-    // --- Optional Real Bicycle Bell Audio (/audio/bike-bell.mp3) + Realistic Metallic Web Audio Fallback ---
+    // --- Optional Real Bicycle Bell Audio (/audio/bike-bell.mp3) + Crisp Dual-Ding Web Audio Fallback ---
     let bellEnabled = false;
     let audioCtx = null;
     let lastBellTs = 0;
     let bellAudioFailed = false;
+    let needsPointerUnlock = false;
 
     const bellAudio = new Audio("/audio/bike-bell.mp3");
     bellAudio.preload = "auto";
-    bellAudio.volume = 0.6;
+    bellAudio.volume = 0.72;
     bellAudio.addEventListener("error", () => {
       bellAudioFailed = true;
     });
 
+    const ensureAudioContext = async () => {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        try {
+          await audioCtx.resume();
+        } catch (_err) {
+          // Handled via state check below
+        }
+      }
+      if (audioCtx.state === "suspended" || audioCtx.state === "blocked") {
+        console.warn(`[Dein Fahrrad] AudioContext state is "${audioCtx.state}" after resume.`);
+        if (bellToggle && bellEnabled) {
+          bellToggle.textContent = "🔔 Klingel: Blockiert";
+        }
+        return null;
+      }
+      if (bellToggle && bellEnabled && bellToggle.textContent === "🔔 Klingel: Blockiert") {
+        bellToggle.textContent = "🔔 Klingel: An";
+      }
+      return audioCtx;
+    };
+
     const playSynthesizedBikeBell = async () => {
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
+        const ctx = await ensureAudioContext();
+        if (!ctx) return;
 
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === "suspended") {
-          await audioCtx.resume();
-        }
-
-        const baseTime = audioCtx.currentTime;
-        // Classic chrome-brass inharmonic bell partials
+        const baseTime = ctx.currentTime;
+        // Two crisp metallic strikes ~95ms apart: 1850 Hz + 2780 Hz + subtle 3720 Hz overtone
+        const strikeOffsets = [0, 0.095];
         const partials = [
-          { freq: 1620, type: "sine", gain: 0.34, decay: 0.48 },
-          { freq: 2410, type: "triangle", gain: 0.22, decay: 0.44 },
-          { freq: 3190, type: "sine", gain: 0.18, decay: 0.38 },
-          { freq: 4050, type: "sine", gain: 0.12, decay: 0.31 },
+          { freq: 1850, type: "sine", amp: 0.22, decay: 0.44 },
+          { freq: 2780, type: "triangle", amp: 0.14, decay: 0.36 },
+          { freq: 3720, type: "sine", amp: 0.06, decay: 0.26 },
         ];
-
-        // Two fast ring bursts (0ms, 190ms), each with 2 micro-strikes (0ms, 75ms) like a spinning mechanical hammer
-        const strikeOffsets = [0, 0.075, 0.19, 0.265];
 
         strikeOffsets.forEach((offset, idx) => {
           const t0 = baseTime + offset;
-          const strikeScale = idx % 2 === 0 ? 1 : 0.78;
+          const strikeScale = idx === 0 ? 1 : 0.86;
 
           partials.forEach((p) => {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
             osc.type = p.type;
             osc.frequency.setValueAtTime(p.freq, t0);
 
-            const peak = p.gain * strikeScale * 0.24;
+            const peak = p.amp * strikeScale;
             g.gain.setValueAtTime(0.0001, t0);
-            g.gain.linearRampToValueAtTime(peak, t0 + 0.002); // Crisp 2ms metallic attack
+            g.gain.linearRampToValueAtTime(peak, t0 + 0.002);
             g.gain.exponentialRampToValueAtTime(0.0001, t0 + p.decay);
 
             osc.connect(g);
-            g.connect(audioCtx.destination);
+            g.connect(ctx.destination);
             osc.start(t0);
             osc.stop(t0 + p.decay + 0.02);
           });
@@ -845,35 +862,53 @@
         if (nowMs - lastBellTs < 220) return;
         lastBellTs = nowMs;
 
+        // Always resume AudioContext cleanly before playing
+        await ensureAudioContext();
+
         if (!bellAudioFailed) {
           try {
-            // Clone when overlapping rapid clicks so ring tails never cut off awkwardly
             const player = bellAudio.paused ? bellAudio : bellAudio.cloneNode();
-            player.volume = 0.6;
+            player.volume = 0.72;
             player.currentTime = 0;
             await player.play();
             return;
           } catch (_audioErr) {
-            // Fall through smoothly to realistic Web Audio metallic bell
+            // Fall through smoothly to realistic Web Audio dual-ding bell
           }
         }
 
         await playSynthesizedBikeBell();
       } catch (_err) {
-        // Zero console errors even if autoplay or audio context is blocked
+        // Keep page error-free even under strict browser audio policies
       }
     };
 
     if (bellToggle) {
-      bellToggle.addEventListener("click", () => {
+      bellToggle.addEventListener("click", async () => {
         bellEnabled = !bellEnabled;
         bellToggle.setAttribute("aria-pressed", String(bellEnabled));
         bellToggle.textContent = bellEnabled ? "🔔 Klingel: An" : "🔔 Klingel: Aus";
         if (bellEnabled) {
-          playBikeBell();
+          needsPointerUnlock = true;
+          await ensureAudioContext();
+          await playBikeBell();
+        } else {
+          needsPointerUnlock = false;
         }
       });
     }
+
+    // Unlock audio on first pointerdown after enabling sound as an extra browser-policy safeguard
+    document.addEventListener(
+      "pointerdown",
+      () => {
+        if (bellEnabled && needsPointerUnlock) {
+          needsPointerUnlock = false;
+          ensureAudioContext();
+        }
+      },
+      { passive: true }
+    );
 
     document.addEventListener("click", (event) => {
       if (!bellEnabled) return;
@@ -924,7 +959,7 @@
     // Cursor physics & realistic chevron tread trail state
     const MAX_MARKS = 220;
     const STAMP_SPACING_PX = 6;
-    const TRAIL_LIFETIME = 1200;
+    const TRAIL_LIFETIME = 900;
 
     const marks = [];
     let mouseX = -100;
