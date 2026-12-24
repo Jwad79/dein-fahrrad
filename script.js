@@ -769,235 +769,316 @@
   };
 
   /* ========================================================================
-     6. ROTATING BICYCLE SPROCKET CUSTOM CURSOR (DESKTOP FINE POINTER ONLY)
+     6. TIRE-WHEEL CURSOR, FADING TREAD TRAIL & OPTIONAL BICYCLE BELL SOUND
      ======================================================================== */
-  const initGearCursor = () => {
+  const initTireCursorAndBell = () => {
+    const bellToggle = document.getElementById("bell-sound-toggle");
+    const interactiveSelector = 'a, button, [role="button"], .hotspot';
+    const textInputSelector = 'input, textarea, select, [contenteditable="true"]';
+
+    // --- Optional Web Audio API Bicycle Bell (Dual Metallic Sine Tones: 2180Hz & 2940Hz) ---
+    let bellEnabled = false;
+    let audioCtx = null;
+    let lastBellTs = 0;
+
+    const playBikeBell = () => {
+      try {
+        const nowMs = performance.now();
+        if (nowMs - lastBellTs < 220) return;
+        lastBellTs = nowMs;
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+
+        const t0 = audioCtx.currentTime;
+        const masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, t0);
+        masterGain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.008);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.58);
+        masterGain.connect(audioCtx.destination);
+
+        // Fundamental metallic bell tone (2180 Hz)
+        const osc1 = audioCtx.createOscillator();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(2180, t0);
+        osc1.connect(masterGain);
+
+        // Bright harmonic overtone (2940 Hz)
+        const osc2 = audioCtx.createOscillator();
+        const overtoneGain = audioCtx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(2940, t0);
+        overtoneGain.gain.setValueAtTime(0.55, t0);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.01, t0 + 0.34);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(masterGain);
+
+        osc1.start(t0);
+        osc2.start(t0);
+        osc1.stop(t0 + 0.6);
+        osc2.stop(t0 + 0.6);
+      } catch (_err) {
+        // Safe silent fallback if audio playback is blocked by browser policy
+      }
+    };
+
+    if (bellToggle) {
+      bellToggle.addEventListener("click", () => {
+        bellEnabled = !bellEnabled;
+        bellToggle.setAttribute("aria-pressed", String(bellEnabled));
+        bellToggle.textContent = bellEnabled ? "🔔 Klingel: An" : "🔔 Klingel: Aus";
+        if (bellEnabled) {
+          playBikeBell();
+        }
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      if (!bellEnabled) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("#bell-sound-toggle")) return;
+      if (target.closest(interactiveSelector)) {
+        playBikeBell();
+      }
+    });
+
+    // --- Tire-Wheel Cursor & Fading Tread Trail (Fine Desktop Pointers Only, No Reduced Motion) ---
     const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     if (!isFinePointer || prefersReducedMotion) return;
 
-    const root = document.documentElement;
-    let layer = null;
+    const cursorEl = document.getElementById("tire-cursor");
+    const wheelEl = cursorEl ? cursorEl.querySelector(".tire-wheel") : null;
+    const canvas = document.getElementById("tire-trail-canvas");
+    if (!cursorEl || !wheelEl || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
     let rafId = null;
 
     const restoreNativeCursor = () => {
-      root.classList.remove("gear-cursor-active");
-      if (layer) layer.classList.remove("is-visible", "is-interactive", "is-hotspot");
+      document.body.classList.remove("tire-cursor-enabled");
+      cursorEl.classList.remove("is-visible", "tire-cursor-hover", "tire-cursor-active");
     };
 
-    try {
-      // Build dual-layer SVG sprocket cursor (fixed, pointer-events: none, z-index: 9999)
-      layer = document.createElement("div");
-      layer.className = "gear-cursor-layer";
-      layer.setAttribute("aria-hidden", "true");
-      layer.innerHTML = `
-        <div class="gear-cursor-ring">
-          <svg class="gear-cursor-svg" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-            <path class="gear-teeth" d="
-              M22.2 4.2 L25.8 4.2 L26.9 8.1 A16 16 0 0 1 30.8 9.2 L33.8 6.4 L36.9 8.2 L35.8 12.1
-              A16 16 0 0 1 38.7 15.0 L42.6 13.9 L44.4 17.0 L41.6 20.0
-              A16 16 0 0 1 42.7 23.9 L46.6 25.0 L46.6 28.6 L42.7 29.7
-              A16 16 0 0 1 41.6 33.6 L44.4 36.6 L42.6 39.7 L38.7 38.6
-              A16 16 0 0 1 35.8 41.5 L36.9 45.4 L33.8 47.2 L30.8 44.4
-              A16 16 0 0 1 26.9 45.5 L25.8 49.4 L22.2 49.4 L21.1 45.5
-              A16 16 0 0 1 17.2 44.4 L14.2 47.2 L11.1 45.4 L12.2 41.5
-              A16 16 0 0 1 9.3 38.6 L5.4 39.7 L3.6 36.6 L6.4 33.6
-              A16 16 0 0 1 5.3 29.7 L1.4 28.6 L1.4 25.0 L5.3 23.9
-              A16 16 0 0 1 6.4 20.0 L3.6 17.0 L5.4 13.9 L9.3 15.0
-              A16 16 0 0 1 12.2 12.1 L11.1 8.2 L14.2 6.4 L17.2 9.2
-              A16 16 0 0 1 21.1 8.1 Z
-            " transform="translate(0 -2.8)"/>
-            <circle class="gear-inner-ring" cx="24" cy="24" r="10.2"/>
-            <g class="gear-radial-ticks">
-              <line x1="24" y1="-2" x2="24" y2="2"/>
-              <line x1="24" y1="46" x2="24" y2="50"/>
-              <line x1="-2" y1="24" x2="2" y2="24"/>
-              <line x1="46" y1="24" x2="50" y2="24"/>
-            </g>
-          </svg>
-        </div>
-        <div class="gear-cursor-dot"></div>
-      `;
-      document.body.appendChild(layer);
+    // DPR-aware full-viewport canvas sizing
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const ringEl = layer.querySelector(".gear-cursor-ring");
-      const svgEl = layer.querySelector(".gear-cursor-svg");
-      const dotEl = layer.querySelector(".gear-cursor-dot");
+    const resizeCanvas = () => {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
 
-      const interactiveSelector = 'a, button, .hotspot, .short-card, [role="button"], [role="tab"]';
-      const magneticSelector = ".hotspot, .btn-primary, .btn-chapter, .short-play-btn";
-      const textInputSelector = 'input, textarea, select, [contenteditable="true"]';
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas, { passive: true });
 
-      let mouseX = -100;
-      let mouseY = -100;
-      let prevMouseX = -100;
-      let prevMouseY = -100;
-      let ringX = -100;
-      let ringY = -100;
-      let rotationDeg = 0;
-      let angularVelocity = 0;
-      let currentScale = 1;
-      let targetScale = 1;
-      let isPressed = false;
-      let isVisible = false;
-      let lockedHotspot = null;
-      let magneticTarget = null;
-      let lastTs = performance.now();
+    // Cursor physics & tread trail state
+    const MAX_MARKS = 90;
+    const STAMP_SPACING_PX = 14;
+    const MARK_LIFETIME_MS = 500;
 
-      const updateHoverState = (target) => {
-        if (!target || !(target instanceof Element)) {
-          lockedHotspot = null;
-          magneticTarget = null;
-          layer.classList.remove("is-interactive", "is-hotspot");
-          targetScale = 1;
-          return;
-        }
+    const marks = [];
+    let mouseX = -100;
+    let mouseY = -100;
+    let prevMouseX = -100;
+    let prevMouseY = -100;
+    let cursorX = -100;
+    let cursorY = -100;
+    let lastStampX = -100;
+    let lastStampY = -100;
+    let rotationDeg = 0;
+    let angularVelocity = 0;
+    let currentScale = 1;
+    let targetScale = 1;
+    let isVisible = false;
+    let isHovering = false;
+    let isPressed = false;
+    let lastTs = performance.now();
 
-        // Never suppress native cursor over text inputs or iframes
-        if (target.closest(textInputSelector) || target.tagName === "IFRAME") {
-          lockedHotspot = null;
-          magneticTarget = null;
-          restoreNativeCursor();
-          return;
-        }
+    const updateHoverState = (target) => {
+      if (!target || !(target instanceof Element)) {
+        isHovering = false;
+        cursorEl.classList.remove("tire-cursor-hover");
+        targetScale = 1;
+        return;
+      }
 
-        root.classList.add("gear-cursor-active");
-        if (isVisible) layer.classList.add("is-visible");
+      // Restore native cursor over text inputs or iframes
+      if (target.closest(textInputSelector) || target.tagName === "IFRAME") {
+        isHovering = false;
+        restoreNativeCursor();
+        return;
+      }
 
-        const hotspot = target.closest(".hotspot");
-        if (hotspot) {
-          lockedHotspot = hotspot;
-          magneticTarget = null;
-          layer.classList.add("is-hotspot");
-          layer.classList.remove("is-interactive");
-          targetScale = 52 / 28; // ~52px
-          return;
-        }
+      document.body.classList.add("tire-cursor-enabled");
+      if (isVisible) cursorEl.classList.add("is-visible");
 
-        lockedHotspot = null;
-        const interactive = target.closest(interactiveSelector);
-        if (interactive) {
-          layer.classList.add("is-interactive");
-          layer.classList.remove("is-hotspot");
-          targetScale = 42 / 28; // ~42px
-          magneticTarget = target.closest(magneticSelector);
-        } else {
-          layer.classList.remove("is-interactive", "is-hotspot");
-          targetScale = 1;
-          magneticTarget = null;
-        }
-      };
+      const interactive = target.closest(interactiveSelector);
+      isHovering = Boolean(interactive);
+      cursorEl.classList.toggle("tire-cursor-hover", isHovering);
+      targetScale = isHovering ? 60 / 44 : 1; // 44px default -> 60px on hover
+    };
 
-      document.addEventListener(
-        "pointermove",
-        (event) => {
-          if (event.pointerType && event.pointerType !== "mouse") return;
-          mouseX = event.clientX;
-          mouseY = event.clientY;
+    document.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType && event.pointerType !== "mouse") return;
+        mouseX = event.clientX;
+        mouseY = event.clientY;
 
-          if (!isVisible) {
-            isVisible = true;
-            ringX = mouseX;
-            ringY = mouseY;
-            prevMouseX = mouseX;
-            prevMouseY = mouseY;
-            root.classList.add("gear-cursor-active");
-            layer.classList.add("is-visible");
-          }
-
-          const dx = mouseX - prevMouseX;
-          const dy = mouseY - prevMouseY;
+        if (!isVisible) {
+          isVisible = true;
+          cursorX = mouseX;
+          cursorY = mouseY;
           prevMouseX = mouseX;
           prevMouseY = mouseY;
-
-          // Velocity-based chainring rotation proportional to speed & direction
-          const speed = Math.hypot(dx, dy);
-          const dir = dx !== 0 ? Math.sign(dx) : Math.sign(dy) || 1;
-          angularVelocity += Math.min(speed, 45) * 0.42 * dir;
-
-          updateHoverState(event.target);
-        },
-        { passive: true }
-      );
-
-      document.addEventListener("pointerdown", (event) => {
-        if (event.pointerType && event.pointerType !== "mouse") return;
-        isPressed = true;
-        // Quick mechanical snap rotation impulse
-        angularVelocity += 16;
-      });
-
-      document.addEventListener("pointerup", () => {
-        isPressed = false;
-      });
-
-      document.documentElement.addEventListener("mouseleave", () => {
-        isVisible = false;
-        lockedHotspot = null;
-        magneticTarget = null;
-        restoreNativeCursor();
-      });
-
-      window.addEventListener("blur", () => {
-        isVisible = false;
-        isPressed = false;
-        lockedHotspot = null;
-        magneticTarget = null;
-        restoreNativeCursor();
-      });
-
-      const tickCursor = (now) => {
-        try {
-          const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
-          lastTs = now;
-
-          let goalX = mouseX;
-          let goalY = mouseY;
-
-          // Snap/lock cleanly onto .hotspot ring center
-          if (lockedHotspot && lockedHotspot.isConnected) {
-            const rect = lockedHotspot.getBoundingClientRect();
-            goalX = rect.left + rect.width / 2;
-            goalY = rect.top + rect.height / 2;
-          } else if (magneticTarget && magneticTarget.isConnected) {
-            // Subtle magnetic pull toward primary CTA buttons
-            const rect = magneticTarget.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            goalX = mouseX + (cx - mouseX) * 0.22;
-            goalY = mouseY + (cy - mouseY) * 0.22;
-          }
-
-          const followAlpha = 1 - Math.exp(-16 * dt);
-          ringX += (goalX - ringX) * followAlpha;
-          ringY += (goalY - ringY) * followAlpha;
-
-          // Smooth scale + mechanical click pinch
-          const effectiveScale = isPressed ? targetScale * 0.84 : targetScale;
-          const scaleAlpha = 1 - Math.exp(-18 * dt);
-          currentScale += (effectiveScale - currentScale) * scaleAlpha;
-
-          // Apply velocity-based rotation with smooth mechanical damping
-          rotationDeg += angularVelocity * dt * 16;
-          angularVelocity *= Math.exp(-8.5 * dt);
-          if (Math.abs(angularVelocity) < 0.01) angularVelocity = 0;
-
-          if (isVisible) {
-            dotEl.style.transform = `translate3d(${mouseX.toFixed(1)}px, ${mouseY.toFixed(1)}px, 0) scale(${isPressed ? 0.75 : 1})`;
-            ringEl.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
-            svgEl.style.transform = `rotate(${rotationDeg.toFixed(2)}deg)`;
-          }
-
-          rafId = window.requestAnimationFrame(tickCursor);
-        } catch (_err) {
-          restoreNativeCursor();
-          if (rafId) window.cancelAnimationFrame(rafId);
+          lastStampX = mouseX;
+          lastStampY = mouseY;
+          document.body.classList.add("tire-cursor-enabled");
+          cursorEl.classList.add("is-visible");
         }
-      };
 
-      rafId = window.requestAnimationFrame(tickCursor);
-    } catch (_err) {
+        const dx = mouseX - prevMouseX;
+        const dy = mouseY - prevMouseY;
+        prevMouseX = mouseX;
+        prevMouseY = mouseY;
+
+        // Rotate tire wheel proportionally to pointer velocity and direction
+        const dist = Math.hypot(dx, dy);
+        const dir = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : Math.sign(dy);
+        angularVelocity += Math.min(dist, 48) * 0.45 * (dir || 1);
+
+        // Stamp fading twin-block tire-tread marks every ~14px
+        const stampDx = mouseX - lastStampX;
+        const stampDy = mouseY - lastStampY;
+        const stampDist = Math.hypot(stampDx, stampDy);
+
+        if (stampDist >= STAMP_SPACING_PX) {
+          const angle = Math.atan2(stampDy, stampDx);
+          const steps = Math.min(4, Math.floor(stampDist / STAMP_SPACING_PX));
+          const now = performance.now();
+
+          for (let s = 1; s <= steps; s++) {
+            const frac = s / steps;
+            marks.push({
+              x: lastStampX + stampDx * frac,
+              y: lastStampY + stampDy * frac,
+              angle,
+              born: now,
+            });
+          }
+
+          while (marks.length > MAX_MARKS) {
+            marks.shift();
+          }
+
+          lastStampX = mouseX;
+          lastStampY = mouseY;
+        }
+
+        updateHoverState(event.target);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("pointerdown", (event) => {
+      if (event.pointerType && event.pointerType !== "mouse") return;
+      isPressed = true;
+      cursorEl.classList.add("tire-cursor-active");
+      angularVelocity += 14;
+    });
+
+    document.addEventListener("pointerup", () => {
+      isPressed = false;
+      cursorEl.classList.remove("tire-cursor-active");
+    });
+
+    document.documentElement.addEventListener("mouseleave", () => {
+      isVisible = false;
+      isHovering = false;
+      isPressed = false;
       restoreNativeCursor();
-    }
+    });
+
+    window.addEventListener("blur", () => {
+      isVisible = false;
+      isHovering = false;
+      isPressed = false;
+      restoreNativeCursor();
+    });
+
+    const tickTire = (now) => {
+      try {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
+
+        // Smooth lerp follow for #tire-cursor
+        const followAlpha = 1 - Math.exp(-16 * dt);
+        cursorX += (mouseX - cursorX) * followAlpha;
+        cursorY += (mouseY - cursorY) * followAlpha;
+
+        // Smooth scale (44px -> 60px on hover, pinch on active press)
+        const effectiveScale = isPressed ? targetScale * 0.84 : targetScale;
+        const scaleAlpha = 1 - Math.exp(-18 * dt);
+        currentScale += (effectiveScale - currentScale) * scaleAlpha;
+
+        // Apply velocity-based wheel rotation with smooth rolling decay
+        rotationDeg += angularVelocity * dt * 16;
+        angularVelocity *= Math.exp(-8.5 * dt);
+        if (Math.abs(angularVelocity) < 0.01) angularVelocity = 0;
+
+        if (isVisible) {
+          cursorEl.style.transform = `translate3d(${cursorX.toFixed(1)}px, ${cursorY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
+          wheelEl.style.transform = `rotate(${rotationDeg.toFixed(2)}deg)`;
+        }
+
+        // Render fading twin-block tire-tread marks on #tire-trail-canvas
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        for (let i = marks.length - 1; i >= 0; i--) {
+          const m = marks[i];
+          const age = now - m.born;
+          if (age >= MARK_LIFETIME_MS) {
+            marks.splice(i, 1);
+            continue;
+          }
+
+          const life = 1 - age / MARK_LIFETIME_MS;
+          const alpha = life * life * 0.52;
+
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.angle);
+          ctx.fillStyle = `rgba(0, 82, 180, ${alpha.toFixed(3)})`;
+
+          // Twin-block staggered bicycle tire tread cleats
+          ctx.fillRect(-3.2, -5.2, 6.4, 2.5);
+          ctx.fillRect(-1.8, 2.7, 6.4, 2.5);
+          ctx.restore();
+        }
+
+        rafId = window.requestAnimationFrame(tickTire);
+      } catch (_err) {
+        restoreNativeCursor();
+        if (rafId) window.cancelAnimationFrame(rafId);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tickTire);
   };
 
   /* ========================================================================
@@ -1007,5 +1088,5 @@
   initBentoTilt();
   initShortsCarousel();
   initLegalModal();
-  initGearCursor();
+  initTireCursorAndBell();
 })();
