@@ -1647,6 +1647,90 @@ button:focus-visible {
   }
 }
 
+@media (max-width: 767px) {
+  /* Mobile Hero: show full 16:9 frame uncropped (both e-bike & e-scooter + logo) with Chapter 03 cleanly below */
+  .hero-video-frame {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: calc(var(--nav-height) + 0.75rem) 0 1.25rem;
+    background-color: #000000;
+  }
+
+  .hero-video-portal {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    flex: 0 0 auto;
+    background-color: #000000;
+  }
+
+  .hero-video,
+  .hero-frames-canvas {
+    object-fit: contain;
+    object-position: center;
+    background-color: #000000;
+  }
+
+  .hero-fallback-bg {
+    inset: 0;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #000000;
+  }
+
+  .hero-video-vignette {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 0) 75%, rgba(0, 0, 0, 0.24) 100%);
+  }
+
+  .hero-chapters {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    padding: 0.95rem 1rem 0;
+    display: grid;
+    align-items: start;
+    flex: 0 0 auto;
+  }
+
+  .chapter,
+  .chapter-bl,
+  .chapter-br {
+    grid-area: 1 / 1;
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: 100%;
+    padding: 0.85rem 1.1rem;
+    border-radius: 16px;
+    text-align: left;
+  }
+
+  .chapter-headline {
+    font-size: 1.2rem;
+  }
+
+  .chapter-final {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .chapter-final .btn-chapter {
+    height: 38px;
+    padding: 0 1.05rem;
+    font-size: 0.82rem;
+  }
+}
+
 @media (max-width: 640px) {
   :root {
     --nav-height: 68px;
@@ -1678,18 +1762,6 @@ button:focus-visible {
   .hero-subtitle {
     font-size: 0.96rem;
     line-height: 1.62;
-  }
-
-  .chapter {
-    left: 1rem;
-    right: 1rem;
-    bottom: 1.25rem;
-    max-width: none;
-    text-align: left;
-  }
-
-  .chapter-br {
-    text-align: left;
   }
 
   .info-cards,
