@@ -1132,27 +1132,30 @@
     const panelEyebrow = document.getElementById("finder-panel-eyebrow");
     const panelTitle = document.getElementById("finder-panel-title");
     const panelSubtitle = document.getElementById("finder-panel-subtitle");
+    // Ensure every repair item & option carries optional price: null and videoUrl: null for future expansion
+    Object.values(SCOOTER_ZONES).forEach((zone) => {
+      zone.items.forEach((item) => {
+        if (!("price" in item)) item.price = null;
+        if (!("videoUrl" in item)) item.videoUrl = null;
+        if (Array.isArray(item.options)) {
+          item.options.forEach((opt) => {
+            if (!("price" in opt)) opt.price = null;
+            if (!("videoUrl" in opt)) opt.videoUrl = null;
+          });
+        }
+      });
+    });
+
     const panelBody = document.getElementById("finder-panel-body");
     const panelClose = document.getElementById("finder-panel-close");
     const mobileClose = document.getElementById("finder-mobile-close");
     const mobileZoneBtns = Array.from(document.querySelectorAll("[data-zone-trigger]"));
     const ctaBtn = document.getElementById("finder-cta-btn");
-    const defectBanner = document.getElementById("selected-defect-banner");
-    const defectText = document.getElementById("selected-defect-text");
-    const defectClear = document.getElementById("selected-defect-clear");
-    const whatsappBtn = document.getElementById("contact-whatsapp-btn");
-    const emailBtn = document.getElementById("contact-email-btn");
 
     if (!stage || !viewport || !zoomLayer || !panel || !panelBody) return;
 
     const hotspots = Array.from(stage.querySelectorAll(".hotspot"));
     let activeZoneId = null;
-    let selectedDefect = {
-      zoneLabel: "",
-      itemTitle: "",
-      optionName: "",
-      errorCode: "",
-    };
 
     const computeZoomTransform = (zone) => {
       const stageW = viewport.clientWidth || stage.clientWidth;
@@ -1222,24 +1225,13 @@
         }
 
         filtered.forEach((entry) => {
-          const row = document.createElement("button");
-          row.type = "button";
+          const row = document.createElement("div");
           row.className = "error-code-row";
-          const codeLabel = `${entry.brand}: Fehler ${entry.code} (${entry.desc})`;
-          if (selectedDefect.errorCode === codeLabel) {
-            row.classList.add("is-selected");
-          }
           row.innerHTML = `
             <span class="error-code-badge">${entry.code}</span>
             <span class="error-code-desc">${entry.desc}</span>
             <span class="error-code-brand">${entry.brand}</span>
           `;
-          row.addEventListener("click", () => {
-            selectedDefect.itemTitle = item.title;
-            selectedDefect.errorCode = codeLabel;
-            list.querySelectorAll(".error-code-row").forEach((r) => r.classList.remove("is-selected"));
-            row.classList.add("is-selected");
-          });
           list.appendChild(row);
         });
       };
@@ -1281,13 +1273,6 @@
       panelBody.innerHTML = "";
       panelBody.scrollTop = 0;
 
-      selectedDefect = {
-        zoneLabel: zone.label,
-        itemTitle: "",
-        optionName: "",
-        errorCode: "",
-      };
-
       zone.items.forEach((item) => {
         const card = document.createElement("div");
         card.className = "repair-accordion";
@@ -1321,33 +1306,16 @@
           optGrid.className = "option-grid";
 
           item.options.forEach((opt) => {
-            const optBtn = document.createElement("button");
-            optBtn.type = "button";
-            optBtn.className = "option-card";
-            optBtn.innerHTML = `
-              <div class="option-head">
-                <span class="option-name">${opt.name}</span>
-                <span class="option-check" aria-hidden="true">✓</span>
-              </div>
+            const optBox = document.createElement("div");
+            optBox.className = "option-card";
+            optBox.innerHTML = `
+              <div class="option-name">${opt.name}</div>
               <div class="option-pros-cons">
                 <span class="option-pro">+ ${opt.pro}</span>
                 <span class="option-con">− ${opt.con}</span>
               </div>
             `;
-
-            optBtn.addEventListener("click", () => {
-              const alreadySelected = optBtn.classList.contains("is-selected");
-              panelBody.querySelectorAll(".option-card").forEach((c) => c.classList.remove("is-selected"));
-              if (!alreadySelected) {
-                optBtn.classList.add("is-selected");
-                selectedDefect.itemTitle = item.title;
-                selectedDefect.optionName = opt.name;
-              } else {
-                selectedDefect.optionName = "";
-              }
-            });
-
-            optGrid.appendChild(optBtn);
+            optGrid.appendChild(optBox);
           });
 
           content.appendChild(optGrid);
@@ -1367,7 +1335,6 @@
             card.classList.add("is-open");
             trigger.setAttribute("aria-expanded", "true");
             content.hidden = false;
-            selectedDefect.itemTitle = item.title;
           }
         });
 
@@ -1478,40 +1445,9 @@
       }
     });
 
-    // CTA: Pre-fill selected defect in #standort + WhatsApp/E-Mail links and scroll smoothly
-    const updateContactPrefill = (summaryText) => {
-      if (defectBanner && defectText) {
-        if (summaryText) {
-          defectText.textContent = summaryText;
-          defectBanner.hidden = false;
-        } else {
-          defectText.textContent = "";
-          defectBanner.hidden = true;
-        }
-      }
-
-      if (whatsappBtn) {
-        whatsappBtn.href = summaryText
-          ? `https://wa.me/4915752935722?text=${encodeURIComponent(`Hallo Dein Fahrrad Team, ich möchte eine E-Scooter Reparatur anfragen:\n${summaryText}`)}`
-          : "https://wa.me/4915752935722";
-      }
-
-      if (emailBtn) {
-        emailBtn.href = summaryText
-          ? `mailto:deinfahrradindortmund@yahoo.com?subject=${encodeURIComponent("E-Scooter Reparaturanfrage")}&body=${encodeURIComponent(`Hallo Dein Fahrrad Team,\n\nich möchte folgende E-Scooter Reparatur anfragen:\n${summaryText}\n\nViele Grüße`)}`
-          : "mailto:deinfahrradindortmund@yahoo.com";
-      }
-    };
-
+    // Simple CTA: close mobile overlay if open and scroll smoothly to #standort (no pre-fill)
     if (ctaBtn) {
       ctaBtn.addEventListener("click", () => {
-        const parts = [selectedDefect.zoneLabel];
-        if (selectedDefect.itemTitle) parts.push(selectedDefect.itemTitle);
-        if (selectedDefect.errorCode) parts.push(selectedDefect.errorCode);
-        if (selectedDefect.optionName) parts.push(`Option: ${selectedDefect.optionName}`);
-        const summary = parts.filter(Boolean).join(" · ");
-
-        updateContactPrefill(summary);
         if (window.innerWidth < 768) {
           resetZoom();
         }
@@ -1520,10 +1456,6 @@
           contactEl.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
         }
       });
-    }
-
-    if (defectClear) {
-      defectClear.addEventListener("click", () => updateContactPrefill(""));
     }
   };
 

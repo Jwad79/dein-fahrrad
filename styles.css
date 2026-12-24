@@ -1486,11 +1486,11 @@ button:focus-visible {
   display: none;
 }
 
-/* Selectable Option Comparison Cards (Pros / Cons, NO PRICES) */
+/* Purely Informational Option Comparison Cards (Pros / Cons, NO Selection, NO Prices) */
 .option-grid {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.6rem;
 }
 
 .option-card {
@@ -1498,59 +1498,21 @@ button:focus-visible {
   width: 100%;
   height: auto;
   text-align: left;
-  padding: 0.82rem 0.95rem;
+  padding: 0.85rem 0.95rem;
   border-radius: 12px;
   background: rgba(8, 10, 15, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.09);
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.25s ease;
-}
-
-.option-card:hover {
-  border-color: rgba(93, 162, 255, 0.55);
-}
-
-.option-card.is-selected {
-  border-color: #0052B4;
-  background: rgba(0, 82, 180, 0.2);
-  box-shadow: 0 0 0 1px rgba(93, 162, 255, 0.35);
-}
-
-.option-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .option-name {
   font-family: var(--font-display);
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: #FFFFFF;
-}
-
-.option-check {
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  color: transparent;
-  flex-shrink: 0;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.option-card.is-selected .option-check {
-  background-color: #0052B4;
-  border-color: #5DA2FF;
-  color: #FFFFFF;
+  line-height: 1.35;
 }
 
 .option-pros-cons {
@@ -1657,20 +1619,12 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 0.48rem 0.65rem;
+  padding: 0.5rem 0.65rem;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 0.76rem;
-  cursor: pointer;
+  font-size: 0.78rem;
   text-align: left;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.error-code-row:hover,
-.error-code-row.is-selected {
-  border-color: rgba(0, 82, 180, 0.75);
-  background: rgba(0, 82, 180, 0.2);
 }
 
 .error-code-badge {
@@ -1691,52 +1645,6 @@ button:focus-visible {
   font-size: 0.67rem;
   color: var(--text-muted);
   white-space: nowrap;
-}
-
-/* Pre-filled Selected Defect Banner in #standort */
-.selected-defect-banner {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.85rem;
-  padding: 0.95rem 1.15rem;
-  margin-bottom: 1.5rem;
-  border-radius: 16px;
-  background: rgba(0, 82, 180, 0.16);
-  border: 1px solid rgba(0, 82, 180, 0.55);
-}
-
-.selected-defect-banner[hidden] {
-  display: none;
-}
-
-.selected-defect-label {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: #7BB4FF;
-  margin-bottom: 0.25rem;
-}
-
-.selected-defect-text {
-  font-size: 0.88rem;
-  line-height: 1.45;
-  color: #FFFFFF;
-}
-
-.selected-defect-clear {
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
-  font-size: 1rem;
-  line-height: 1;
-  flex-shrink: 0;
-  cursor: pointer;
 }
 
 /* Lock body scroll & hide bell toggle when mobile full-screen Schadens-Finder sheet is open */
