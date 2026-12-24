@@ -1,56 +1,492 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0759b5">
-  <meta name="description" content="Dein Fahrrad in Dortmund: spezialisiert auf Fahrräder aller Art und E-Roller. E-Bike-Service für Bosch- und Bafang-Systeme. Besuche uns in der Lange Straße 4.">
-  <meta property="og:title" content="Dein Fahrrad – Fahrradwerkstatt Dortmund">
-  <meta property="og:description" content="Fahrräder aller Art und E-Roller: Reparatur und Service in Dortmund. Dein Fahrrad – Lange Straße 4.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://deinfahrrad.com/">
-  <meta property="og:image" content="https://deinfahrrad.com/assets/logo-dein-fahrrad.png">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:image" content="https://deinfahrrad.com/assets/logo-dein-fahrrad.png">
-  <link rel="canonical" href="https://deinfahrrad.com/">
-  <title>Dein Fahrrad | Fahrrad- &amp; E-Roller-Werkstatt Dortmund</title>
-  <link rel="icon" href="assets/favicon-96.png" type="image/png" sizes="96x96">
-  <link rel="apple-touch-icon" href="assets/favicon-96.png" sizes="96x96">
-  <link rel="preconnect" href="https://images.unsplash.com">
-  <link rel="stylesheet" href="styles.css">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BicycleStore","name":"Dein Fahrrad","image":"https://deinfahrrad.com/assets/logo-dein-fahrrad.png","description":"Fahrradwerkstatt in Dortmund mit Fahrradservice, E-Bike-Reparatur für Bosch- und Bafang-Systeme sowie E-Scooter-Service.","url":"https://deinfahrrad.com/","telephone":"+49 1575 2935722","email":"deinfahrradindortmund@yahoo.com","address":{"@type":"PostalAddress","streetAddress":"Lange Straße 4","postalCode":"44137","addressLocality":"Dortmund","addressCountry":"DE"},"openingHours":["Mo-Fr 14:00-19:00","Sa 12:00-17:00"]}
-  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Dein Fahrrad — RADELN SIE LOS. Fahrrad- &amp; E-Roller-Werkstatt in Dortmund (Lange Straße 4). Meisterwerkstatt für Fahrrad, E-Bike &amp; E-Scooter."
+  />
+  <meta name="theme-color" content="#000000" />
+  <title>Dein Fahrrad — RADELN SIE LOS | Meisterwerkstatt Dortmund</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main">Zum Inhalt springen</a>
-  <header class="header">
-    <div class="shell header-inner">
-      <a class="logo-link" href="#start" aria-label="Dein Fahrrad – Startseite"><img src="assets/logo-dein-fahrrad.png" alt="Dein Fahrrad – Radeln Sie los"></a>
-      <button class="menu-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
-      <nav class="nav" id="nav" aria-label="Hauptnavigation"><a href="#werkstatt">Werkstatt</a><a href="#ebike">E-Bike</a><a href="#einblicke">Einblicke</a><a href="#kontakt">Kontakt</a><a class="nav-button" href="#kontakt">Termin anfragen <span>↗</span></a></nav>
+  <!-- Top Sticky Navigation Bar -->
+  <header class="site-header" id="site-header">
+    <div class="nav-inner">
+      <!-- Left: Circular White Badge + Brand Name -->
+      <a href="#top" class="brand" aria-label="Dein Fahrrad Startseite">
+        <span class="brand-badge">
+          <img
+            src="/images/logo.png"
+            alt="Dein Fahrrad Logo"
+            class="brand-logo"
+            width="42"
+            height="42"
+          />
+        </span>
+        <span class="brand-name">Dein Fahrrad</span>
+      </a>
+
+      <!-- Center: Clean Anchor Links -->
+      <nav class="nav-links" aria-label="Hauptnavigation">
+        <a href="#leistungen" class="nav-link">Leistungen</a>
+        <a href="#einblicke" class="nav-link">Einblicke</a>
+        <a href="#standort" class="nav-link">Standort</a>
+      </nav>
+
+      <!-- Right: Action Buttons -->
+      <div class="nav-actions">
+        <a href="tel:+4915752935722" class="btn btn-glass">
+          <span>Anrufen</span>
+        </a>
+        <a
+          href="https://www.google.com/maps/search/?api=1&query=Lange+Stra%C3%9Fe+4,+44137+Dortmund"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          <span>Route starten</span>
+          <span class="btn-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-label="Menü öffnen"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav class="mobile-nav" aria-label="Mobile Navigation">
+        <a href="#leistungen" class="mobile-link">Leistungen</a>
+        <a href="#einblicke" class="mobile-link">Einblicke</a>
+        <a href="#standort" class="mobile-link">Standort</a>
+      </nav>
+      <div class="mobile-actions">
+        <a href="tel:+4915752935722" class="btn btn-glass btn-full">Anrufen</a>
+        <a
+          href="https://www.google.com/maps/search/?api=1&query=Lange+Stra%C3%9Fe+4,+44137+Dortmund"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-full"
+        >
+          <span>Route starten</span>
+          <span class="btn-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
   </header>
-  <a class="mobile-contact" href="#kontakt" aria-label="Direkt zum Kontaktbereich springen"><span aria-hidden="true">✆</span> Kontakt <b aria-hidden="true">↓</b></a>
-  <main id="main">
-    <section class="hero shell" id="start">
-      <div class="hero-copy"><p class="kicker"><span></span> FAHRRÄDER &amp; E-ROLLER · DORTMUND</p><h1>Fahrräder.<br>E-Roller.<br><span>Eine Werkstatt.</span></h1><p class="hero-text">Auf Fahrräder jeder Art und E-Roller spezialisiert. Wir reparieren, warten und bringen dich wieder auf deinen Weg – persönlich und mit Freude am Handwerk.</p><div class="hero-tags"><span>FAHRRÄDER ALLER ART</span><span>E-ROLLER</span></div><div class="hero-actions"><a class="button button-blue" href="#werkstatt">Das können wir <span>↓</span></a><a class="phone-link" href="tel:+4915752935722">Direkt anrufen <b>+49 1575 2935722</b></a></div><div class="hero-location"><span class="pin">●</span> Lange Straße 4 <i></i> 44137 Dortmund</div></div>
-      <div class="hero-visual hero-image-wrap"><img class="hero-cover" src="assets/hero-fahrrad-eroller.jpg" alt="Fahrräder und E-Roller vor dem Fahrradladen in Dortmund"><span class="hero-image-caption"><b>Fahrrad &amp; E-Roller</b><span>Dein Weg. Unsere Werkstatt.</span></span></div>
+
+  <main id="top">
+    <!-- ====================================================================
+         1. CINEMATIC PINNED SCROLL-CONTROLLED VIDEO HERO
+         ==================================================================== -->
+    <section class="hero-sequence" id="hero-sequence" aria-labelledby="hero-headline">
+      <!-- Pure Black Backdrop with Restrained Royal Blue Center Glow -->
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow" id="hero-glow"></div>
+        <div class="hero-grain"></div>
+      </div>
+
+      <!-- Video Stage (Scales Down to ~82vw with Rounded Corners at 88%-100% Scroll) -->
+      <div class="hero-video-frame" id="hero-video-frame">
+        <!-- Circular Portal Reveal (0%-12% Scroll: Expands from Negative Space Below Headline) -->
+        <div class="hero-video-portal" id="hero-video-portal">
+          <video
+            id="hero-video"
+            class="hero-video"
+            src="/videos/hero-scroll.mp4"
+            poster="/images/hero-poster.jpg"
+            muted
+            playsinline
+            preload="auto"
+          ></video>
+          <div class="hero-video-vignette" aria-hidden="true"></div>
+        </div>
+
+        <!-- Synchronized Chapter Overlays (Safe Corners — Center Always Clear) -->
+        <div class="hero-chapters" aria-live="polite">
+          <!-- Chapter 01 (0.5s - 2.8s): Bottom-Left -->
+          <div class="chapter chapter-bl" id="chapter-1" data-start="0.5" data-end="2.8">
+            <span class="chapter-label">01 — HANDWERK</span>
+            <h2 class="chapter-headline">Jedes Detail zählt.</h2>
+          </div>
+
+          <!-- Chapter 02 (3.3s - 6.8s): Bottom-Right -->
+          <div class="chapter chapter-br" id="chapter-2" data-start="3.3" data-end="6.8">
+            <span class="chapter-label">02 — MEISTERWERKSTATT DORTMUND</span>
+            <h2 class="chapter-headline">Fahrräder, E-Bikes &amp; E-Roller.</h2>
+          </div>
+
+          <!-- Chapter 03 (7.8s - 9.6s): Bottom-Left (Center Clear for Illuminated Wall Logo) -->
+          <div class="chapter chapter-bl chapter-final" id="chapter-3" data-start="7.8" data-end="9.6">
+            <span class="chapter-label">03 — RADELN SIE LOS</span>
+            <a href="#standort" class="btn btn-chapter">
+              <span>Standort &amp; Kontakt</span>
+              <span class="btn-down-arrow" aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opening Editorial Hero Typography & Intentional Negative Space -->
+      <div class="hero-opening" id="hero-opening">
+        <div class="hero-copy" id="hero-copy">
+          <h1 id="hero-headline" class="hero-headline">DEIN FAHRRAD</h1>
+          <p class="hero-subtitle">
+            <span class="hero-tagline">RADELN SIE LOS</span>
+            <span class="hero-sep" aria-hidden="true">—</span>
+            Meisterwerkstatt für Fahrrad, E-Bike &amp; E-Scooter.
+          </p>
+        </div>
+
+        <!-- Intentional Negative Space: Center Area Where Circular Portal Opens -->
+        <div class="hero-negative-space" aria-hidden="true"></div>
+
+        <!-- Bottom Center: Scroll Indicator -->
+        <div class="scroll-indicator" id="scroll-indicator" aria-label="Nach unten scrollen zum Entdecken">
+          <span class="scroll-label">SCROLL TO DISCOVER</span>
+          <span class="scroll-cue" aria-hidden="true">
+            <span class="scroll-line"></span>
+            <svg
+              class="scroll-chevron"
+              width="12"
+              height="8"
+              viewBox="0 0 12 8"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M1 1.5L6 6.5L11 1.5"
+                stroke="currentColor"
+                stroke-width="1.25"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+      </div>
     </section>
-    <section class="proof"><div class="shell proof-inner"><p>GUTE FAHRT FÄNGT MIT GUTEM SERVICE AN.</p><div><span>01</span> Persönlich vor Ort</div><div><span>02</span> E-Bike-Spezialservice</div><div><span>03</span> Für alle, die gern fahren</div></div></section>
-    <section class="about section shell" id="ueber-uns"><div class="section-label"><span>01</span> MOIN, DORTMUND.</div><div class="about-grid"><div><h2>Wir halten<br>dich <em>in Bewegung.</em></h2><div class="about-image"><img src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1000&q=85" alt="Fahrrad mit sorgfältig gepflegten Details" loading="lazy"><span>DEIN KIEZ. DEIN LADEN.</span></div></div><div class="about-text"><p class="lead">Ein Fahrrad ist mehr als ein Fortbewegungsmittel. Es ist Freiheit, Alltag, Feierabend und manchmal das schönste Stück Wochenende.</p><p>Genau deshalb behandeln wir jedes Rad so, als würden wir selbst damit losfahren. Bei <strong>Dein Fahrrad</strong> bekommst du ehrliche Einschätzung, sorgfältige Arbeit und einen persönlichen Ansprechpartner direkt in Dortmund.</p><p>Komm mit deinem Anliegen vorbei. Wir schauen gemeinsam, was dein Rad braucht.</p><a class="arrow-link" href="#kontakt">Lern uns kennen <span>↗</span></a><div class="handwritten">Mit Herz<br>am Rad <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5 14.7 8.7 22.5 12l-7.8 3.3-2.7 7.2-2.7-7.2L1.5 12l7.8-3.3Z"/></svg></span></div></div></div></section>
-    <section class="services section" id="werkstatt"><div class="shell"><div class="section-label section-label-light"><span>02</span> UNSERE WERKSTATT</div><div class="services-heading"><h2>Dein Rad ist<br>bei uns <em>richtig.</em></h2><p>Vom kurzen Check bis zur kniffligen Fehlersuche: Wir bringen dein Rad wieder in Schwung – damit du dich aufs Fahren konzentrieren kannst.</p></div><div class="service-list">
-      <article class="service"><span class="service-no">01</span><div class="service-symbol"><img src="assets/fahrrad-symbol-v3.png" alt="" aria-hidden="true"></div><div><h3>Fahrräder jeder Art</h3><p>Wartung, Inspektion und Reparatur – für dein Alltagsrad, Tourenrad und E-Bike. Wir machen es wieder startklar.</p></div><a href="#kontakt" aria-label="Fahrradreparatur anfragen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></a></article>
-      <article class="service"><span class="service-no">02</span><div class="service-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 7h12l2 5 5 2v25H11V14l5-2 2-5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5"/><path d="m27 16-8 10h6l-3 8 9-12h-6l2-6Z" fill="currentColor"/></svg></div><div><h3>E-Bike-Service</h3><p>Systemdiagnose und Reparatur für E-Bikes – mit besonderem Fokus auf Bosch- und Bafang-Antriebe.</p><div class="pills"><span>BOSCH</span><span>BAFANG</span></div></div><a href="#ebike" aria-label="Mehr zum E-Bike-Service"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></a></article>
-      <article class="service service-highlight"><span class="service-no">03</span><div class="service-symbol"><img src="assets/e-roller-logo.svg" alt="" aria-hidden="true"></div><div><h3>E-Roller-Reparatur</h3><p>Wir kümmern uns um E-Roller (E-Scooter), prüfen den Fehler und beraten dich zu Reparatur und Service.</p></div><a href="#kontakt" aria-label="E-Roller-Reparatur anfragen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></a></article>
-      <article class="service"><span class="service-no">04</span><div class="service-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 8a12 12 0 0 0-13 15L7 32a5 5 0 0 0 7 7l9-9a12 12 0 0 0 15-13l-7 7-7-2-2-7 7-7Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/></svg></div><div><h3>Check &amp; Einstellung</h3><p>Bremsen, Schaltung und Reifen kontrolliert und passend eingestellt – für ein sicheres Fahrgefühl.</p></div><a href="#kontakt" aria-label="Fahrrad-Check anfragen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></a></article>
-    </div><div class="services-bottom"><span>Du weißt noch nicht genau, was los ist?</span><a href="#kontakt">Erzähl's uns. Wir helfen weiter. <b>↗</b></a></div></div></section>
-    <section class="ebike" id="ebike"><div class="ebike-image"><img src="https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=1300&q=85" alt="E-Bike in einer Fahrradwerkstatt" loading="lazy"><span class="image-note">TECHNIK, DIE DICH WEITERBRINGT</span></div><div class="ebike-copy"><div class="section-label"><span>03</span> UNSER SPEZIALGEBIET</div><h2>Mehr Schub.<br>Mehr <em>Know-how.</em></h2><p class="lead">Dein E-Bike macht Probleme? Wir gehen der Sache auf den Grund – mit Erfahrung, moderner Diagnose und einem besonderen Blick für Bosch- und Bafang-Systeme.</p><div class="systems"><div><span class="system-badge">B</span><span><strong>Bosch</strong><small>Systemdiagnose &amp; Reparatur</small></span><span class="system-arrow">↗</span></div><div><span class="system-badge bafang">b</span><span><strong>Bafang</strong><small>Fehlersuche &amp; Service</small></span><span class="system-arrow">↗</span></div></div><a class="button button-ink" href="#kontakt">E-Bike-Service anfragen <span>↗</span></a></div></section>
-    <section class="gallery section shell" id="einblicke"><div class="section-label"><span>04</span> EIN PAAR EINDRÜCKE</div><div class="gallery-heading"><h2>Schön wird's,<br>wenn's <em>rollt.</em></h2><p>Gute Räder, gute Wege und das gute Gefühl, wenn alles läuft. Ein paar Eindrücke aus unserer Fahrradwelt.</p></div><div class="gallery-grid"><figure class="gallery-main"><img src="assets/gallery-fahrrad-landweg.jpg" alt="Radfahrer auf einem Weg durch eine grüne Landschaft" loading="lazy"><figcaption>01 <span>Unterwegs sein</span></figcaption></figure><figure><img src="https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=900&q=85" alt="Fahrrad bereit für die nächste Fahrt" loading="lazy"><figcaption>02 <span>Losfahren können</span></figcaption></figure><figure><img src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=900&q=85" alt="Fahrrad im Detail" loading="lazy"><figcaption>03 <span>Auf jedes Detail achten</span></figcaption></figure></div><p class="gallery-note">Die Fotos sind vorläufige Motive und werden später durch Aufnahmen aus deinem Geschäft ersetzt.</p></section>
-    <section class="contact" id="kontakt"><div class="shell"><div class="contact-top"><div><div class="section-label section-label-light"><span>05</span> HIER FINDEST DU UNS</div><h2>Deine nächste<br>gute Fahrt <em>startet hier.</em></h2></div><a class="contact-call" href="tel:+4915752935722">Kurz anrufen <span>↗</span><strong>+49 1575 2935722</strong></a></div><div class="contact-grid"><div class="contact-info"><div class="info-card"><span class="info-label">KOMM VORBEI</span><strong>Dein Fahrrad</strong><p>Lange Straße 4<br>44137 Dortmund</p><a href="https://maps.google.com/?q=Lange+Stra%C3%9Fe+4%2C+44137+Dortmund" target="_blank" rel="noopener noreferrer">Route planen ↗</a></div><div class="info-card"><span class="info-label">ÖFFNUNGSZEITEN</span><div class="hours"><span>Montag – Freitag</span><b>14:00 – 19:00</b><span>Samstag</span><b>12:00 – 17:00</b></div></div><div class="info-card"><span class="info-label">SCHREIB UNS</span><a href="mailto:deinfahrradindortmund@yahoo.com">deinfahrradindortmund@yahoo.com</a></div><div class="info-card"><span class="info-label">RUF UNS AN</span><a href="tel:+4915752935722">+49 1575 2935722</a><a class="whatsapp" href="https://wa.me/4915752935722?text=Hallo%20Dein%20Fahrrad%2C%20ich%20habe%20eine%20Frage." target="_blank" rel="noopener noreferrer">WhatsApp öffnen ↗</a></div><div class="map"><iframe title="Google Maps – Dein Fahrrad, Lange Straße 4 in Dortmund" src="https://maps.google.com/maps?q=Lange+Stra%C3%9Fe+4%2C+44137+Dortmund&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div><form class="contact-form" action="https://formsubmit.co/deinfahrradindortmund@yahoo.com" method="POST"><input type="hidden" name="_subject" value="Neue Anfrage über die Website – Dein Fahrrad"><input type="hidden" name="_template" value="table"><div class="form-heading"><span class="info-label">DIREKT ZUR WERKSTATT</span><h3>Was können wir<br>für dich tun?</h3></div><div class="field-row"><label>Dein Name<input name="name" autocomplete="name" placeholder="Vor- und Nachname" required></label><label>Deine E-Mail<input type="email" name="email" autocomplete="email" placeholder="du@beispiel.de" required></label></div><label>Worum geht's?<select name="Thema" required><option value="" disabled selected>Bitte auswählen</option><option>Fahrradreparatur</option><option>E-Bike – Bosch</option><option>E-Bike – Bafang</option><option>E-Roller (E-Scooter)</option><option>Allgemeine Frage</option></select></label><label>Deine Nachricht<textarea name="message" rows="4" placeholder="Erzähl uns kurz, wobei wir helfen können …" required></textarea></label><label class="consent"><input type="checkbox" required><span>Ich stimme zu, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden. <a href="#datenschutz">Datenschutzhinweise</a></span></label><button class="button button-blue" type="submit">Nachricht senden <span>↗</span></button><p class="form-note">Beim ersten Absenden bitte die Bestätigungs-E-Mail von FormSubmit anklicken.</p></form></div></div></section>
+
+    <!-- ====================================================================
+         2. SECTION: UNSERE LEISTUNGEN (ASYMMETRIC BENTO GRID — KEIN SHOP)
+         ==================================================================== -->
+    <section class="section section-services" id="leistungen" aria-labelledby="services-heading">
+      <div class="container">
+        <header class="section-header reveal-up">
+          <span class="section-eyebrow">UNSERE LEISTUNGEN</span>
+          <h2 id="services-heading" class="section-title">Was wir machen</h2>
+          <p class="section-lead">
+            Präzise Handwerksarbeit, ehrliche Beratung und moderner Werkstatt-Service —
+            persönlich vor Ort in Dortmund.
+          </p>
+        </header>
+
+        <div class="bento-grid">
+          <!-- Card 1 (Wide 7 cols) -->
+          <article class="bento-card bento-wide tilt-card reveal-up">
+            <div class="bento-glow" aria-hidden="true"></div>
+            <div class="bento-card-inner">
+              <div class="bento-top">
+                <span class="bento-index">01</span>
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <circle cx="5.5" cy="17.5" r="3.5" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="18.5" cy="17.5" r="3.5" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M5.5 17.5L10.5 8.5H15L18.5 17.5M10.5 8.5L12.5 15H17.5M8.5 8.5H11.5M14.5 6.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="bento-body">
+                <h3 class="bento-title">Fahrräder jeder Art</h3>
+                <p class="bento-desc">
+                  Wartung, Inspektion und Reparatur für Alltagsrad, Tourenrad und E-Bike.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="bento-tag">Alltagsrad</span>
+                <span class="bento-tag">Tourenrad</span>
+                <span class="bento-tag">Inspektion</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2 (Compact 5 cols) -->
+          <article class="bento-card bento-compact tilt-card reveal-up">
+            <div class="bento-glow" aria-hidden="true"></div>
+            <div class="bento-card-inner">
+              <div class="bento-top">
+                <span class="bento-index">02</span>
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="bento-body">
+                <h3 class="bento-title">E-Bike-Spezialservice (Bosch &amp; Bafang)</h3>
+                <p class="bento-desc">
+                  Moderne Systemdiagnose, Fehlersuche und Reparatur mit besonderem Fokus auf Bosch- und Bafang-Antriebe.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="bento-tag">Bosch</span>
+                <span class="bento-tag">Bafang</span>
+                <span class="bento-tag">Diagnose</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3 (Compact 5 cols) -->
+          <article class="bento-card bento-compact tilt-card reveal-up">
+            <div class="bento-glow" aria-hidden="true"></div>
+            <div class="bento-card-inner">
+              <div class="bento-top">
+                <span class="bento-index">03</span>
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <circle cx="6" cy="18" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="18" cy="18" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M8.5 18H14.5L16.5 7H14M16.5 18L15.2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="bento-body">
+                <h3 class="bento-title">E-Roller Service (Reparatur, Verkauf &amp; Tausch)</h3>
+                <p class="bento-desc">
+                  Fehlerdiagnose, Reifenwechsel, Elektronik-Reparatur sowie An- &amp; Verkauf und Tausch vor Ort.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="bento-tag">Reifenwechsel</span>
+                <span class="bento-tag">Elektronik</span>
+                <span class="bento-tag">Tausch vor Ort</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4 (Wide 7 cols) -->
+          <article class="bento-card bento-wide tilt-card reveal-up">
+            <div class="bento-glow" aria-hidden="true"></div>
+            <div class="bento-card-inner">
+              <div class="bento-top">
+                <span class="bento-index">04</span>
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="bento-body">
+                <h3 class="bento-title">Check &amp; Einstellung</h3>
+                <p class="bento-desc">
+                  Bremsen, Schaltung, Laufräder und Reifen gründlich geprüft und eingestellt – persönlich direkt in Dortmund.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="bento-tag">Bremsen</span>
+                <span class="bento-tag">Schaltung</span>
+                <span class="bento-tag">Laufräder</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. SECTION: EINBLICKE (3D YOUTUBE SHORTS KARUSSELL)
+         ==================================================================== -->
+    <section class="section section-insights" id="einblicke" aria-labelledby="insights-heading">
+      <div class="container">
+        <div class="insights-header reveal-up">
+          <div>
+            <span class="section-eyebrow">EINBLICKE</span>
+            <h2 id="insights-heading" class="section-title">Einblick in unsere Werkstatt</h2>
+          </div>
+
+          <div class="carousel-controls" aria-label="Karussell-Steuerung">
+            <button
+              type="button"
+              class="carousel-btn"
+              id="carousel-prev"
+              aria-label="Vorheriges Video"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="carousel-btn"
+              id="carousel-next"
+              aria-label="Nächstes Video"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Floating Glass Vertical Cards Carousel -->
+        <div class="carousel-stage" id="carousel-stage" tabindex="0" aria-roledescription="carousel" aria-label="Werkstatt YouTube Shorts">
+          <div class="carousel-track" id="carousel-track">
+            <!-- Populated cleanly via script.js with 5 click-to-load YouTube Shorts cards -->
+          </div>
+        </div>
+
+        <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Video-Auswahl"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. SECTION: STANDORT & KONTAKT
+         ==================================================================== -->
+    <section class="section section-contact" id="standort" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="contact-grid">
+          <!-- Left Column: Business Info & Direct Actions -->
+          <div class="contact-info reveal-up">
+            <span class="section-eyebrow">STANDORT &amp; KONTAKT</span>
+            <h2 id="contact-heading" class="section-title">Komm einfach vorbei.</h2>
+            <p class="contact-lead">
+              Ob Inspektion, E-Bike-Diagnose oder E-Roller-Reparatur — bring dein Rad oder deinen E-Roller direkt in unsere Werkstatt in Dortmund.
+            </p>
+
+            <div class="info-cards">
+              <div class="info-block">
+                <span class="info-label">ADRESSE</span>
+                <p class="info-value">
+                  <strong>Dein Fahrrad</strong><br />
+                  Lange Straße 4, 44137 Dortmund
+                </p>
+              </div>
+
+              <div class="info-block">
+                <span class="info-label">ÖFFNUNGSZEITEN</span>
+                <dl class="hours-list">
+                  <div class="hours-row">
+                    <dt>Montag – Freitag</dt>
+                    <dd>14:00 – 19:00 Uhr</dd>
+                  </div>
+                  <div class="hours-row">
+                    <dt>Samstag</dt>
+                    <dd>12:00 – 17:00 Uhr</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="contact-actions">
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Lange+Stra%C3%9Fe+4,+44137+Dortmund"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-lg contact-cta-primary"
+              >
+                <span>Route in Google Maps öffnen</span>
+                <span class="btn-arrow" aria-hidden="true">↗</span>
+              </a>
+
+              <div class="contact-secondary-grid">
+                <a href="tel:+4915752935722" class="btn btn-glass btn-lg">
+                  <span>Anrufen (+49 1575 2935722)</span>
+                </a>
+                <a
+                  href="https://wa.me/4915752935722"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-glass btn-lg"
+                >
+                  <span>WhatsApp öffnen</span>
+                </a>
+                <a href="mailto:deinfahrradindortmund@yahoo.com" class="btn btn-glass btn-lg contact-email-btn">
+                  <span>E-Mail (deinfahrradindortmund@yahoo.com)</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Dark-Styled Embedded Google Maps + Circular Logo Badge -->
+          <div class="contact-map-wrap reveal-up">
+            <div class="map-frame">
+              <iframe
+                class="map-iframe"
+                title="Standort Dein Fahrrad — Lange Straße 4, 44137 Dortmund"
+                src="https://www.google.com/maps?q=Lange+Stra%C3%9Fe+4,+44137+Dortmund&output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen
+              ></iframe>
+
+              <!-- Floating Circular Logo Badge -->
+              <div class="map-badge-card">
+                <span class="map-logo-badge">
+                  <img
+                    src="/images/logo.png"
+                    alt="Dein Fahrrad Logo"
+                    width="44"
+                    height="44"
+                  />
+                </span>
+                <div class="map-badge-text">
+                  <strong>Dein Fahrrad</strong>
+                  <span>Lange Straße 4 · Dortmund</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer class="footer"><div class="shell footer-top"><a class="footer-logo" href="#start"><img src="assets/logo-dein-fahrrad.png" alt="Dein Fahrrad"></a><p>Radeln Sie los.<br><span>Dein Fahrrad · Dortmund</span></p><a class="back-top" href="#start">Zurück nach oben ↑</a></div><div class="shell footer-bottom"><span>© <span id="year">2026</span> Dein Fahrrad</span><div><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></div><a href="https://www.deinfahrrad.com">www.deinfahrrad.com</a></div><div class="shell legal" id="impressum">Impressum: Ergänze hier den vollständigen Namen des Inhabers und alle gesetzlich erforderlichen Anbieterangaben.</div><div class="shell legal" id="datenschutz">Datenschutz: Ergänze hier die vollständigen Datenschutzhinweise einschließlich Hosting, FormSubmit, Google Maps und verwendeter externer Medien.</div></footer>
-  <script src="script.js" defer></script>
+
+  <!-- Minimal Editorial Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">© 2026 Dein Fahrrad · Dortmund</p>
+      <div class="footer-links">
+        <a href="#impressum" class="footer-link" data-legal="impressum">Impressum</a>
+        <a href="#datenschutz" class="footer-link" data-legal="datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightweight Legal Placeholder Dialog -->
+  <div class="legal-modal" id="legal-modal" hidden role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="legal-modal-backdrop" data-close-modal></div>
+    <div class="legal-modal-card">
+      <div class="legal-modal-head">
+        <h3 id="legal-modal-title" class="legal-modal-title">Rechtliches</h3>
+        <button type="button" class="legal-modal-close" data-close-modal aria-label="Schließen">×</button>
+      </div>
+      <div id="legal-modal-body" class="legal-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- GSAP & ScrollTrigger via Official CDN (Loaded BEFORE script.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
-
