@@ -959,7 +959,7 @@
     // Cursor physics & realistic chevron tread trail state
     const MAX_MARKS = 220;
     const STAMP_SPACING_PX = 6;
-    const TRAIL_LIFETIME = 900;
+    const TRAIL_LIFETIME = 800;
 
     const marks = [];
     let mouseX = -100;
