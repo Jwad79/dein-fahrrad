@@ -40,7 +40,6 @@ html {
   background-color: var(--bg-page);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  scroll-behavior: smooth;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -444,6 +443,7 @@ button:focus-visible {
   height: 100%;
   clip-path: circle(0% at 50% 66%);
   -webkit-clip-path: circle(0% at 50% 66%);
+  transform: translateZ(0);
   will-change: clip-path;
 }
 
@@ -949,7 +949,7 @@ button:focus-visible {
 
 .carousel-stage {
   position: relative;
-  height: clamp(440px, 60vh, 540px);
+  height: clamp(480px, 64vh, 580px);
   width: 100%;
   perspective: 1400px;
   touch-action: pan-y;

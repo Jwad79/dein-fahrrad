@@ -77,11 +77,13 @@
     let displayTime = 0;
     let isVideoReady = false;
     let currentProgress = 0;
+    let lastFrameTs = performance.now();
 
     const handleMetadata = () => {
       if (Number.isFinite(heroVideo.duration) && heroVideo.duration > 0) {
         videoDuration = heroVideo.duration;
         isVideoReady = true;
+        ScrollTrigger.refresh();
       }
     };
 
@@ -104,19 +106,22 @@
       });
     };
 
-    // Smooth rAF interpolation loop for butter-smooth forward & backward scrubbing
-    const tickScrub = () => {
-      if (isVideoReady && heroVideo.readyState >= 2) {
-        displayTime += (targetTime - displayTime) * 0.12;
-        if (Math.abs(heroVideo.currentTime - displayTime) > 0.012) {
+    // Frame-rate independent rAF loop (60Hz/120Hz/144Hz safe) + seeking guard for Desktop Chrome/Edge
+    const tickScrub = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
+      lastFrameTs = now;
+      const lerpAlpha = 1 - Math.exp(-9 * dt);
+
+      displayTime += (targetTime - displayTime) * lerpAlpha;
+
+      if (isVideoReady && heroVideo.readyState >= 2 && !heroVideo.seeking) {
+        if (Math.abs(heroVideo.currentTime - displayTime) > 0.03) {
           try {
             heroVideo.currentTime = displayTime;
           } catch (_err) {
             // Ignore transient seek errors while buffering
           }
         }
-      } else {
-        displayTime += (targetTime - displayTime) * 0.12;
       }
 
       // Show chapters once portal has opened (progress >= 0.11) and before exit finishes
@@ -146,14 +151,19 @@
         currentProgress = p;
 
         // --- PHASE 1: 0% to 12% (Circular Portal Reveal + Opening Text Lift & Fade) ---
-        const revealT = clamp01(p / 0.12);
-        // Smooth ease-out curve for portal expansion
-        const revealEase = 1 - Math.pow(1 - revealT, 3);
-        const radiusPct = revealEase * 115; // 0% -> 115% fills full 100% viewport corners
-        const centerY = 66 - revealEase * 16; // Starts in negative space (66%), settles at 50%
+        if (p >= 0.125) {
+          // Disable clip-path once fully open so ultrawide/4K displays render edge-to-edge with zero overhead
+          videoPortal.style.clipPath = "none";
+          videoPortal.style.webkitClipPath = "none";
+        } else {
+          const revealT = clamp01(p / 0.12);
+          const revealEase = 1 - Math.pow(1 - revealT, 3);
+          const radiusPct = revealEase * 140; // 0% -> 140% covers even 21:9 ultrawide corners cleanly
+          const centerY = 66 - revealEase * 16; // Starts in negative space (66%), settles at 50%
 
-        videoPortal.style.clipPath = `circle(${radiusPct.toFixed(2)}% at 50% ${centerY.toFixed(2)}%)`;
-        videoPortal.style.webkitClipPath = `circle(${radiusPct.toFixed(2)}% at 50% ${centerY.toFixed(2)}%)`;
+          videoPortal.style.clipPath = `circle(${radiusPct.toFixed(2)}% at 50% ${centerY.toFixed(2)}%)`;
+          videoPortal.style.webkitClipPath = `circle(${radiusPct.toFixed(2)}% at 50% ${centerY.toFixed(2)}%)`;
+        }
 
         if (heroCopy) {
           if (p > 0.001) heroCopy.style.animation = "none";
@@ -197,22 +207,45 @@
       },
     });
 
-    // Reveal-up animations for downstream sections
+    // Reveal-up animations for downstream sections (safe on large monitors & anchor jumps)
     if (!prefersReducedMotion) {
       gsap.utils.toArray(".reveal-up").forEach((el) => {
-        gsap.from(el, {
-          y: 30,
-          opacity: 0,
-          duration: 0.85,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 88%",
-            once: true,
-          },
-        });
+        gsap.fromTo(
+          el,
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 92%",
+              once: true,
+              fastScrollEnd: true,
+            },
+          }
+        );
       });
     }
+
+    // Refresh ScrollTrigger once fonts/images settle on large monitors
+    window.addEventListener("load", () => {
+      ScrollTrigger.refresh();
+    });
+
+    // Smooth JS anchor scrolling (avoids CSS scroll-behavior: smooth conflict with ScrollTrigger pinning)
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", (event) => {
+        const href = anchor.getAttribute("href");
+        if (!href || href === "#" || anchor.hasAttribute("data-legal")) return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      });
+    });
   };
 
   /* ========================================================================
